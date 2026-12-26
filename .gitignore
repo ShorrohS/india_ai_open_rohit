@@ -1,0 +1,24 @@
+# Secrets & local settings (NEVER push API keys to GitHub!)
+.env
+.env.*
+
+# Raw CSV files & large generated databases (keep repo light & clean)
+data/*.csv
+data/*.zip
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/query_logs.db
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# OS / Editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

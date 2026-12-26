@@ -1,0 +1,17 @@
+# Web API server (serves dashboards + POST /api/ask + PDF report)
+fastapi>=0.115,<1.0
+uvicorn>=0.30,<1.0
+pydantic>=2.7,<3.0
+
+# HTTP client (calls free Groq / Gemini APIs + runs our 20-question eval)
+httpx>=0.27,<1.0
+
+# Reads our single source-of-truth metric definitions (metrics.yaml)
+pyyaml>=6.0,<7.0
+
+# SQL safety bouncer (blocks INSERT/UPDATE/DELETE/DROP before execution)
+sqlglot>=25.0,<30.0
+
+# Math & statistics (Difference-in-Differences, confidence intervals, p-values)
+numpy>=2.0,<3.0
+scipy>=1.13,<2.0
