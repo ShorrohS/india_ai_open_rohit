@@ -92,9 +92,9 @@ def check_ambiguity(question: str) -> str | None:
     if "roas" in q and not any(k in q for k in ("sales", "incremental", "iroas", "causal", "naive", "24h", "72h", "7d", "last-click", "last click", "did", "true", "real", "attributed")):
         return "Do you mean Sales-style attributed ROAS (last-click 24h ≈ 3.12x, 72h ≈ 3.71x) or causal incremental ROAS from the staggered rollout (≈ 0.50x)?"
 
-    # "Best city" / "top city" without a metric.
-    if re.search(r"\b(best|top|worst|lowest|highest)\s+(city|cities|restaurant|cuisine)\b", q):
-        if not any(k in q for k in ("gmv", "ctr", "cvr", "convert", "conversion", "spend", "order", "roas", "revenue", "rating", "fail", "cancel", "aov")):
+    # "Best city" / "top city" / "Which city is the best?" without a metric.
+    if re.search(r"\b(best|top|worst|lowest|highest)\b", q) and re.search(r"\b(city|cities|restaurant|restaurants|cuisine|cuisines)\b", q):
+        if not any(k in q for k in ("gmv", "ctr", "cvr", "convert", "conversion", "spend", "spent", "order", "roas", "revenue", "rating", "fail", "cancel", "aov")):
             return "Which metric should I rank by — GMV, CTR, conversion rate, ad spend, order count, or payment failure rate?"
 
     # "Which orders / what is the revenue" without period when ambiguous.
@@ -160,6 +160,7 @@ def _match_deterministic_sql(question: str) -> str | None:
     """Fallback matcher against our verified q01-q15 SQL files when no LLM key is set."""
     q = question.lower()
     mapping = [
+        (["top 10%", "top 10 percent", "concentration", "share of all ad spend"], "q13.sql"),
         (["total gmv", "overall gmv", "gmv over the six", "gmv over 6"], "q01.sql"),
         (["how many restaurant", "ran boost", "advertisers"], "q02.sql"),
         (["overall ctr", "click-through rate", "ctr of boost"], "q03.sql"),
@@ -172,7 +173,6 @@ def _match_deterministic_sql(question: str) -> str | None:
         (["lowest gmv", "kolkata"], "q10.sql"),
         (["cancelled", "failed at payment", "payment_failed"], "q11.sql"),
         (["spent the most", "top spending restaurant"], "q12.sql"),
-        (["top 10%", "top 10 percent", "concentration"], "q13.sql"),
         (["all-india", "india gmv", "week 21", "week 20"], "q14.sql"),
         (["distinct customers", "clicked an ad and then ordered"], "q15.sql"),
     ]
@@ -236,11 +236,20 @@ def _handle_rca_question() -> dict[str, Any]:
     return {"answer": answer, "value": round(lmdi["total_drop_inr"], 2), "sql": sql, "route": "week21_rca", "caveats": ["All-India GMV still rose +0.67% in W21 due to Raksha Bandhan gains in other cities."]}
 
 
-def _pick_headline_value(cols: list[str], rows: list[tuple]) -> Any:
+def _pick_headline_value(cols: list[str], rows: list[tuple], question: str = "") -> Any:
     """Choose the most useful headline scalar value for the exact API contract."""
     if not rows:
         return None
     row = rows[0]
+    ql = question.lower()
+    if "which week" in ql and "week_num" in cols:
+        return row[cols.index("week_num")]
+    if "which city" in ql and "city" in cols:
+        return row[cols.index("city")]
+    if "which cuisine" in ql and "cuisine" in cols:
+        return row[cols.index("cuisine")]
+    if "which restaurant" in ql and "restaurant_id" in cols:
+        return row[cols.index("restaurant_id")]
     preferred = (
         "gmv_inr", "advertisers_total", "advertisers", "ctr_pct", "cvr_deliv_24h_pct",
         "total_ad_spend_inr", "roas_24h", "sales_roas_24h", "city", "cuisine",
@@ -351,7 +360,7 @@ def _run_pipeline(question: str) -> dict[str, Any]:
         # STEP 4: Read-only validation & execution
         try:
             cols, rows, safe_sql = execute_readonly_query(DB_PATH, sql_candidate)
-            value = _pick_headline_value(cols, rows)
+            value = _pick_headline_value(cols, rows, q)
             answer = _format_answer_text(q, cols, rows, value)
             caveats = []
             if "roas" in ql and "sales" in ql:

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tomato Ads — Executive Readout & CFO Memo</title>
+  <style>
+    @page { size: A4; margin: 12mm 13mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #111827; margin: 0; font-size: 9.2pt; line-height: 1.38;
+    }
+    .page { page-break-after: always; }
+    .page:last-child { page-break-after: auto; }
+    .hdr {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-bottom: 2.5px solid #e23744; padding-bottom: 8px; margin-bottom: 12px;
+    }
+    .hdr h1 { margin: 0; font-size: 16pt; color: #111827; }
+    .hdr .tag { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.08em; color: #e23744; font-weight: 700; }
+    .hdr .meta { text-align: right; font-size: 7.8pt; color: #6b7280; }
+    .verdict {
+      background: #fef2f2; border-left: 4px solid #e23744; padding: 9px 12px;
+      border-radius: 0 6px 6px 0; margin-bottom: 12px; font-size: 9.5pt;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { border: 1px solid #e5e7eb; border-radius: 7px; padding: 8px 10px; background: #f9fafb; }
+    .kpi .lbl { font-size: 7pt; text-transform: uppercase; color: #6b7280; font-weight: 700; }
+    .kpi .val { font-size: 13pt; font-weight: 800; margin-top: 2px; color: #111827; }
+    .kpi .sub { font-size: 7.3pt; color: #4b5563; }
+    h2 { font-size: 10.6pt; margin: 11px 0 5px; color: #111827; border-bottom: 1px solid #e5e7eb; padding-bottom: 2px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 7.9pt; margin-top: 4px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 4px 6px; text-align: left; }
+    th { background: #f3f4f6; font-size: 7pt; text-transform: uppercase; color: #374151; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 8pt; }
+    .bar-lbl { width: 128px; font-weight: 600; }
+    .bar-track { flex: 1; background: #f3f4f6; height: 13px; border-radius: 4px; position: relative; }
+    .bar-fill { height: 13px; border-radius: 4px; }
+    .bar-val { width: 72px; text-align: right; font-weight: 700; }
+    ul { margin: 4px 0 6px 16px; padding: 0; }
+    li { margin-bottom: 3px; }
+    .callout { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 7px 10px; font-size: 8.2pt; margin-top: 8px; }
+    .footer { margin-top: 10px; font-size: 7.2pt; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 4px; display: flex; justify-content: space-between; }
+    .pill-red { color: #991b1b; font-weight: 700; }
+    .pill-grn { color: #065f46; font-weight: 700; }
+    .compact td, .compact th { padding: 3px 5px; font-size: 7.3pt; }
+  </style>
+</head>
+<body>
+  <!-- PAGE 1: STANDALONE 1-PAGE CFO MEMO -->
+  <section class="page">
+    <div class="hdr">
+      <div>
+        <div class="tag">CFO Memo · Executive Readout (Page 1 of 2)</div>
+        <h1>Is Tomato Boost Incrementally Profitable?</h1>
+      </div>
+      <div class="meta">
+        Period: 6 Apr – 4 Oct 2026 (26 wks)<br/>
+        Scope: 9 Cities · 1,080 Restaurants · 1.66M Rows<br/>
+        Prepared: Dec 2026 (IST)
+      </div>
+    </div>
+
+    <div class="verdict">
+      <strong>Bottom Line:</strong> <strong>Boost creates real orders, but NOT 3x ROAS.</strong> Using the staggered rollout across 9 cities (natural experiment), every <strong>₹1</strong> of ad spend generates <strong>₹0.49–₹0.59</strong> in incremental GMV (vs Sales' claimed <strong>3.12x</strong> last-click ROAS). At current <strong>₹9.66 CPC</strong>, Boost is unprofitable for advertisers. Separately, the Week-21 Kolkata dip (<strong>−20.9%</strong>) was an <strong>Android 7.4.0 UPI bug</strong> costing <strong>₹348.6K</strong> directly — not monsoon rain.
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">6-Month Clean GMV</div><div class="val">₹44.02 Cr</div><div class="sub">766,975 delivered orders</div></div>
+      <div class="kpi"><div class="lbl">Boost Ad Spend</div><div class="val">₹77.74 L</div><div class="sub">411 advertisers · ₹9.66 CPC</div></div>
+      <div class="kpi"><div class="lbl">True Causal iROAS</div><div class="val" style="color:#065f46;">0.50x</div><div class="sub">95% CI: 0.25x–0.75x (vs 3.12x)</div></div>
+      <div class="kpi"><div class="lbl">W21 Kolkata Loss</div><div class="val" style="color:#991b1b;">−₹3.96 L</div><div class="sub">64.5% UPI fail on v7.4.0</div></div>
+    </div>
+
+    <h2>1. Naive Sales ROAS vs Verified Causal iROAS (Staggered Rollout DiD)</h2>
+    <div style="margin: 6px 0 8px;">
+      <div class="bar-row"><div class="bar-lbl">Naive 72h Last-Click</div><div class="bar-track"><div class="bar-fill" style="width:99%; background:#9ca3af;"></div></div><div class="bar-val">3.71x</div></div>
+      <div class="bar-row"><div class="bar-lbl">Naive 24h (Sales Claim)</div><div class="bar-track"><div class="bar-fill" style="width:84%; background:#e23744;"></div></div><div class="bar-val pill-red">3.12x</div></div>
+      <div class="bar-row"><div class="bar-lbl">Flawed ADV vs NON DiD</div><div class="bar-track"><div class="bar-fill" style="width:31%; background:#d97706;"></div></div><div class="bar-val">1.16x*</div></div>
+      <div class="bar-row"><div class="bar-lbl">Role-Reversal DiD</div><div class="bar-track"><div class="bar-fill" style="width:16%; background:#0f766e;"></div></div><div class="bar-val pill-grn">0.59x</div></div>
+      <div class="bar-row"><div class="bar-lbl">City ITT DiD (all 1,080)</div><div class="bar-track"><div class="bar-fill" style="width:15%; background:#0f766e;"></div></div><div class="bar-val pill-grn">0.56x</div></div>
+      <div class="bar-row"><div class="bar-lbl">ADV Active DiD (primary)</div><div class="bar-track"><div class="bar-fill" style="width:13.5%; background:#047857;"></div></div><div class="bar-val pill-grn">0.50x</div></div>
+      <div class="bar-row"><div class="bar-lbl">Continuous Spend DiD</div><div class="bar-track"><div class="bar-fill" style="width:13.2%; background:#065f46;"></div></div><div class="bar-val pill-grn">0.49x</div></div>
+    </div>
+    <p style="font-size:7.6pt; color:#4b5563; margin:2px 0 8px;">
+      *Why <strong>ADV vs NON (1.16x)</strong> is biased upward: untreated Late-cohort advertisers grew <strong>+1.09 ord/wk (+₹722/wk)</strong> in Weeks 9–16 <em>before</em> Boost launched on 27 Jul, while non-advertisers stayed flat. Comparing Early (4 cities) vs Late (5 cities) cancels this shared growth trend. Pre-trends pass (Wald <strong>p = 0.85</strong> orders, <strong>p = 0.90</strong> GMV). Non-advertisers show <strong>no cannibalization</strong> (+0.19 ord/wk, p = 0.37).
+    </p>
+
+    <div class="two-col">
+      <div>
+        <h2>2. Why Restaurants Are Complaining</h2>
+        <ul>
+          <li><strong>80–84% organic credit:</strong> Last-click attribution rewards Boost for customers who would have ordered anyway.</li>
+          <li><strong>Zero AOV lift:</strong> Post-launch AOV is <strong>₹573.55</strong> (Boost) vs <strong>₹573.92</strong> (Non-Boost, p = 0.77).</li>
+          <li><strong>Economics fail at ₹9.66 CPC:</strong> Even at 0.50x incremental GMV, advertisers lose ~₹0.50 per ₹1 spent <em>before</em> food margin.</li>
+          <li><strong>Best segment still below 1x GMV:</strong> Rating ≥ 4.4 achieves <strong>0.69x</strong> vs <strong>0.43x</strong> for rating &lt; 4.0.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>3. Week-21 Kolkata Outage (CFO Risk)</h2>
+        <ul>
+          <li><strong>Masked nationally:</strong> All-India GMV <strong>+0.67%</strong> (+₹1.15L) hid Kolkata crashing <strong>−20.91%</strong> (−₹3.96L; −₹4.59L vs counterfactual) due to Raksha Bandhan gains elsewhere.</li>
+          <li><strong>Exact cause:</strong> Kolkata-only <strong>Android 7.4.0</strong> (Aug 24–29) broke <strong>UPI checkout (64.47% fail, 606/940, z = +81.4σ)</strong>. Patched by <strong>7.4.1</strong> on Aug 30.</li>
+          <li><strong>Not monsoon rain:</strong> Rain correlates <em>positively</em> with GMV elsewhere (<strong>r = +0.166, p = 0.011</strong>), and Aug 30 recovered during <strong>29.1 mm</strong> rain.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>4. Immediate CFO Decisions Recommended</h2>
+    <table>
+      <thead><tr><th>Priority</th><th>Decision</th><th>Expected Impact / Risk Reduced</th><th>Timeline</th></tr></thead>
+      <tbody>
+        <tr><td><strong>P0</strong></td><td><strong>Retire "3x ROAS" sales claim; publish dual metrics</strong> (3.12x Attributed + 0.50x Causal iROAS).</td><td>Prevents advertiser churn & reputational trust risk.</td><td>Immediate</td></tr>
+        <tr><td><strong>P0</strong></td><td><strong>Reprice Boost:</strong> lower CPC floors (₹2–₹4) or pilot CPA / incremental-order billing + 20% geo-holdout.</td><td>Moves toward sustainable advertiser ROI (≥ 1.5x–2x GMV).</td><td>30–60 days</td></tr>
+        <tr><td><strong>P1</strong></td><td><strong>Ship payment canary alerts</strong> (city × app_version × payment_method, robust z &gt; 5σ).</td><td>Would have halted Kolkata v7.4.0 in &lt;2 hrs, saving <strong>~₹3L+</strong>.</td><td>2 weeks</td></tr>
+        <tr><td><strong>P1</strong></td><td><strong>Fix billing leaks:</strong> refund 368 pre-start clicks & hard-cap 1,408 over-budget campaign-days.</td><td><strong>₹3,561</strong> pre-start + <strong>₹69,088</strong> budget-cap overrun fixed.</td><td>2 weeks</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Data Integrity Foundation:</strong> Before analysis, we removed <strong>1,200</strong> duplicate orders (incl. 5 conflicting rows, inflating raw GMV by ₹6.47L), standardized <strong>367</strong> city aliases (Bangalore/Bombay/Calcutta/New Delhi), flagged <strong>397</strong> NULL customer IDs, and passed <strong>30/30</strong> automated warehouse quality tests.
+    </div>
+
+    <div class="footer">
+      <span>Tomato Ads · India AI Open (Scale)</span>
+      <span>Page 1 of 2 — Standalone CFO Memo</span>
+    </div>
+  </section>
+
+  <!-- PAGE 2: EVIDENCE, 15 ANSWERS, SEGMENT PROOF & METHODOLOGY -->
+  <section class="page" style="font-size:8.6pt; line-height:1.31;">
+    <div class="hdr" style="padding-bottom:6px; margin-bottom:8px;">
+      <div>
+        <div class="tag">Evidence Appendix · Recommendations &amp; Method (Page 2 of 2)</div>
+        <h1 style="font-size:13.8pt;">All 15 Answers, Week-21 Proof &amp; Targeting Plan</h1>
+      </div>
+      <div class="meta">
+        Verified against sql/q01–q15.sql<br/>
+        AI Analyst Eval: 20/20 (POST /api/ask)<br/>
+        Metric Spec: semantic/metrics.yaml
+      </div>
+    </div>
+
+    <h2>1. All 15 Business Questions (Canonical Definitions · Match Repo SQL 100%)</h2>
+    <table class="compact">
+      <thead><tr><th style="width:28px;">#</th><th>Question</th><th style="width:155px;">Answer</th><th>Key Sensitivity / Caveat</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Total GMV over 6 months?</td><td><strong>₹440,228,493</strong></td><td>Delivered items value (raw: ₹440.88M; net: ₹438.15M)</td></tr>
+        <tr><td>2</td><td>Restaurants that ran Boost?</td><td><strong>411</strong> (38.1% of 1,080)</td><td>317 orders objective, 94 visibility objective</td></tr>
+        <tr><td>3</td><td>Overall CTR of Boost?</td><td><strong>2.29%</strong> (2.2937%)</td><td>Viewable CTR: 3.52% (viewability flat ~65%)</td></tr>
+        <tr><td>4</td><td>Share of clicks leading to order?</td><td><strong>5.25%</strong> (24h deliv)</td><td>72h deliv: 6.26%; 7d: 6.44% (12× drop after 72h)</td></tr>
+        <tr><td>5</td><td>Total ad spend?</td><td><strong>₹7,774,394.02</strong></td><td>Avg CPC ₹9.66; in-flight only: ₹7,770,833.48</td></tr>
+        <tr><td>6</td><td>ROAS (Sales last-click method)?</td><td><strong>3.12x</strong> (24h deliv)</td><td>72h: 3.71x; non-causal (true iROAS ≈ 0.50x)</td></tr>
+        <tr><td>7</td><td>City with highest CTR?</td><td><strong>Ahmedabad (3.33%)</strong></td><td>Viewable: 5.11%; lowest: Delhi (1.82%)</td></tr>
+        <tr><td>8</td><td>Best converting cuisine?</td><td><strong>Pizza (5.97% 24h)</strong></td><td>72h: 7.11%; #2 Street Food; lowest: Biryani (4.57%)</td></tr>
+        <tr><td>9</td><td>Post-launch AOV Boost vs Non?</td><td><strong>No diff (₹573.55 vs ₹573.92)</strong></td><td>p = 0.77; within-cohort gaps existed pre-launch</td></tr>
+        <tr><td>10</td><td>Lowest GMV week in Kolkata?</td><td><strong>Week 21: ₹1,498,844</strong></td><td>−₹396,176 (−20.91%) vs W20 (Aug 24–30)</td></tr>
+        <tr><td>11</td><td>Cancelled / payment_failed share?</td><td><strong>3.95% / 1.59%</strong></td><td>32,060 cancelled; 12,900 failed (excl. Kol W21: 1.52%)</td></tr>
+        <tr><td>12</td><td>Highest-spending restaurant?</td><td><strong>RCHE093 (₹40,783.67)</strong></td><td>Chennai Street Food · 3,345 clicks · ₹500/day cap</td></tr>
+        <tr><td>13</td><td>Top 10% advertiser spend share?</td><td><strong>18.83%</strong> (top 41)</td><td>Top 42 (ceil): 19.26% — very low concentration</td></tr>
+        <tr><td>14</td><td>All-India GMV change W21 vs W20?</td><td><strong>+0.67% (+₹114,736)</strong></td><td>₹17.25M → ₹17.36M (masked Kolkata's −20.9% dip)</td></tr>
+        <tr><td>15</td><td>Distinct click→order customers?</td><td><strong>34,483</strong> (24h deliv)</td><td>72h: 39,586; 7d: 39,927; unbounded: 43,177</td></tr>
+      </tbody>
+    </table>
+
+    <div class="two-col" style="margin-top:8px;">
+      <div>
+        <h2>2. Week-21 LMDI Decomposition (Kolkata)</h2>
+        <table>
+          <thead><tr><th>Driver</th><th>W20 → W21</th><th>LMDI Impact</th><th>Share</th></tr></thead>
+          <tbody>
+            <tr><td>Sessions</td><td>19,664 → 19,382 (−1.4%)</td><td>−₹24,400</td><td>6.2%</td></tr>
+            <tr><td><strong>Conversion</strong></td><td><strong>17.0% → 14.0% (−18.0%)</strong></td><td><strong>−₹334,445</strong></td><td><strong>84.4%</strong></td></tr>
+            <tr><td>AOV</td><td>₹566.69 → ₹554.31 (−2.2%)</td><td>−₹37,331</td><td>9.4%</td></tr>
+            <tr><td><strong>Total GMV</strong></td><td>₹1.90M → ₹1.50M</td><td><strong>−₹396,176</strong></td><td><strong>100%</strong></td></tr>
+          </tbody>
+        </table>
+
+        <h2>3. Segment Smoking Gun (Kolkata W21)</h2>
+        <table>
+          <thead><tr><th>Platform / Ver</th><th>Att</th><th>UPI Fail %</th><th>Non-UPI %</th></tr></thead>
+          <tbody>
+            <tr><td><strong>android 7.4.0</strong></td><td>1,374</td><td class="pill-red">64.47%</td><td>2.76%</td></tr>
+            <tr><td>android 7.4.1 (fix)</td><td>373</td><td class="pill-grn">1.92%</td><td>0.88%</td></tr>
+            <tr><td>android 7.3.5</td><td>471</td><td>1.24%</td><td>0.68%</td></tr>
+            <tr><td>ios 7.3.4 / web</td><td>1,267</td><td>1.59%</td><td>1.31%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h2>4. Causal Heterogeneity & Targeting Lever</h2>
+        <table>
+          <thead><tr><th>Segment (ADV-ACT W1–16)</th><th>n</th><th>iROAS</th><th>95% CI</th></tr></thead>
+          <tbody>
+            <tr><td>Objective: <code>orders</code></td><td>317</td><td>0.50x</td><td>[0.22x, 0.77x]</td></tr>
+            <tr><td>Objective: <code>visibility</code></td><td>94</td><td>0.52x</td><td>[−0.06x, 1.09x]</td></tr>
+            <tr><td>Rating <strong>&lt; 4.0</strong></td><td>92</td><td>0.43x</td><td>[−0.02x, 0.89x]</td></tr>
+            <tr><td>Rating 4.0 – 4.3</td><td>201</td><td>0.44x</td><td>[0.09x, 0.79x]</td></tr>
+            <tr><td><strong>Rating ≥ 4.4</strong></td><td>118</td><td class="pill-grn"><strong>0.69x</strong></td><td>[0.17x, 1.20x]</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:7.6pt; color:#4b5563; margin:4px 0 0;">
+          Illustrative reallocation: shifting 50% of <code>&lt;4.0</code> spend (<strong>₹9.12 L</strong>) to <code>≥4.4</code> yields <strong>~+₹2.29 L</strong> incremental GMV. Consolidate <code>orders</code> &amp; <code>visibility</code> (no causal lift difference).
+        </p>
+
+        <h2>5. Honest Uncertainty & Method Notes</h2>
+        <ul style="font-size:7.7pt;">
+          <li><strong>Cluster caveat (G = 9 cities):</strong> Restaurant-clustered SEs give p = 8.2×10⁻⁵ (ADV-ACT) and p = 0.026 (City ITT); conservative collapsed city-level Fisher exact test yields <strong>p = 0.254</strong>. Even so, the 95% CI upper bound (<strong>1.05x</strong>) decisively rejects Sales' 3.12x claim.</li>
+          <li><strong>AI Analyst safety & eval:</strong> 3-layer read-only lock (regex + AST/tokenizer + SQLite <code>mode=ro</code> authorizer). Offline eval scored <strong>20/20</strong> (12 factual, 1 DiD, 1 RCA, 3 ambiguity refusals, 3 write refusals). <em>Walkthrough fix:</em> fixed <code>"did"</code> substring bug misrouting <em>"Why did Kolkata dip..."</em>.</li>
+          <li><strong>Bonus shipped:</strong> Interactive budget-shift simulator, 14-day GMV forecast (Day 1: ₹22.0L, 95% CI ₹18.3L–₹25.7L), and robust-MAD anomaly alert (flags Kolkata W21 at <strong>+85.2σ</strong>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>6. Recommended Next Experiments (60-Day Roadmap)</h2>
+    <ul>
+      <li><strong>Geo-holdout lift test:</strong> Randomly pause Boost in 20% of pincodes/cities for 4 weeks to tighten city-level confidence intervals beyond G = 9.</li>
+      <li><strong>Pricing elasticity test:</strong> Test ₹3 / ₹5 / ₹7 CPC caps vs CPA billing for <code>rating ≥ 4.4</code> partners to identify break-even pricing.</li>
+      <li><strong>Production engineering fixes:</strong> Align overnight click timestamps (17,518 rows 00:00–07:59), enforce hard daily budget caps, and block pre-launch billing.</li>
+    </ul>
+
+    <div class="footer">
+      <span>Live Dashboard &amp; AI Analyst (POST /api/ask) · Public Repo: github.com/ShorrohS/india_ai_open_rohit</span>
+      <span>Page 2 of 2 — Evidence &amp; Action Plan</span>
+    </div>
+  </section>
+</body>
+</html>

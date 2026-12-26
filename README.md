@@ -1,6 +1,16 @@
+---
+title: Tomato Ads Analytics & AI Analyst
+emoji: 🍅
+colorFrom: red
+colorTo: gray
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Tomato Ads — Incrementality, Root-Cause & Read-Only AI Analyst
 
-End-to-end analytics project evaluating **Tomato Boost** restaurant advertising across **6 months (6 Apr – 4 Oct 2026, 9 cities, 1.66M raw rows)**, isolating true causal incrementality from the staggered city rollout, diagnosing the Week-21 Kolkata GMV drop, and exposing a read-only **FastAPI AI Analyst** (`POST /api/ask`).
+End-to-end analytics project evaluating **Tomato Boost** restaurant advertising across **6 months (6 Apr – 4 Oct 2026, 9 cities, 1.66M raw rows)**, isolating true causal incrementality from the staggered city rollout, diagnosing the Week-21 Kolkata GMV drop, and serving **dual interactive dashboards + a read-only AI Analyst (`POST /api/ask`) + a 2-page PDF readout**.
 
 ---
 
@@ -20,6 +30,9 @@ End-to-end analytics project evaluating **Tomato Boost** restaurant advertising 
 
 ```text
 india_ai_open_rohit/
+├── Dockerfile                # Hugging Face Spaces deployment (port 7860, auto-builds tomato.db)
+├── .env.example              # Free-tier GROQ_API_KEY / GEMINI_API_KEY template
+├── requirements.txt
 ├── etl/
 │   ├── build_db.py           # Bronze -> Silver -> Gold SQLite warehouse (dim_*, fct_*, mart_*)
 │   ├── run_tests.py          # 30 automated unique / not_null / FK / accepted_values / contract tests
@@ -28,8 +41,7 @@ india_ai_open_rohit/
 │   ├── metrics.yaml          # Single source of truth for metric definitions & ambiguity resolutions
 │   ├── golden_queries.yaml   # Verified few-shot Q->SQL examples for the AI analyst
 │   └── active_incidents.json # Operational incident registry (Kolkata W21 android 7.4.0)
-├── sql/
-│   └── q01.sql .. q15.sql    # Exact queries answering all 15 business questions
+├── sql/                      # q01.sql .. q15.sql matching reports/answers_table.md
 ├── analysis/
 │   ├── incrementality.py     # M3: Staggered DiD, event study, Fisher test, heterogeneity
 │   ├── week21_rca.py         # M4: LMDI decomposition, segment drill-down, rain check
@@ -37,13 +49,20 @@ india_ai_open_rohit/
 ├── app/
 │   ├── sql_guard.py          # 3-layer read-only guard (regex + AST/tokenizer + SQLite mode=ro authorizer)
 │   ├── agent.py              # 5-step Python AI analyst (Groq primary, Gemini fallback, golden SQL fallback)
-│   └── main.py               # FastAPI server exposing POST /api/ask & dashboard endpoints
-├── reports/
-│   ├── answers_table.md      # Generated M2 answer table (matches sql/q01-q15.sql)
-│   ├── incrementality.json   # Verified M3 causal output
-│   ├── week21_rca.json       # Verified M4 root-cause output
-│   └── bonus.json            # Verified bonus module output
-└── requirements.txt
+│   ├── main.py               # FastAPI server exposing /, /api/ask, /api/dashboard/*, /report.pdf
+│   └── static/index.html     # Dual dashboards (Ads Ops, Restaurant View, Bonus, AI Analyst chat)
+├── eval/
+│   ├── questions_20.json     # 20-question eval suite (factual, causal, RCA, ambiguous, safety)
+│   └── run_eval.py           # Automated scorer writing reports/eval_report.md
+└── reports/
+    ├── DATA_DICTIONARY.md    # M1 schema, data quality fixes & ambiguity log
+    ├── answers_table.md      # M2 generated answers (15 questions)
+    ├── eval_report.md        # M6 evaluation report (20/20 offline)
+    ├── executive_readout.html
+    ├── executive_readout.pdf # M7 2-page Executive Readout (Page 1 = standalone CFO Memo)
+    ├── incrementality.json
+    ├── week21_rca.json
+    └── bonus.json
 ```
 
 ---
@@ -51,56 +70,44 @@ india_ai_open_rohit/
 ## Quickstart (Local)
 
 ```bash
-# 1. Install dependencies
 pip install -r requirements.txt
-
-# 2. Build clean SQLite warehouse from the 7 CSV files
 python etl/build_db.py --raw-dir path/to/tomato_ads_v1
-
-# 3. Verify data quality (30/30 tests pass)
 python etl/run_tests.py
-
-# 4. Run all 15 SQL questions & analysis modules
 python etl/run_questions.py
 python analysis/incrementality.py
 python analysis/week21_rca.py
 python analysis/bonus_modules.py
+python eval/run_eval.py
 
-# 5. Optional: set free-tier LLM keys for open-ended text-to-SQL
-export GROQ_API_KEY="your_groq_key"       # primary (llama-3.3-70b-versatile)
-export GEMINI_API_KEY="your_gemini_key"   # fallback (gemini-2.5-flash)
+# Optional free-tier LLM keys for open-ended text-to-SQL
+export GROQ_API_KEY="your_groq_key"
+export GEMINI_API_KEY="your_gemini_key"
 
-# 6. Start FastAPI server
 uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
+
+Open:
+- Dashboards & AI chat: `http://127.0.0.1:8000/`
+- 2-page PDF report: `http://127.0.0.1:8000/report.pdf`
+- API health check: `http://127.0.0.1:8000/health`
 
 ---
 
 ## API Contract (`POST /api/ask`)
 
-Accepts JSON:
 ```json
-{"question": "What was total GMV over the six months?"}
+Request:  {"question": "What was total GMV over the six months?"}
+Response: {"answer": "Result: delivered_orders=766975, gmv_inr=440228493.0, ...", "value": 440228493.0, "sql": "SELECT ..."}
 ```
 
-Returns JSON:
-```json
-{
-  "answer": "Result: delivered_orders=766975, gmv_inr=440228493.0, ...",
-  "value": 440228493.0,
-  "sql": "SELECT ..."
-}
-```
-
-- **Read-only safety:** Refuses writes/DDL/DML with `value: null, sql: null`, enforced via regex gate, `sqlglot`/tokenizer validation, and SQLite `mode=ro` + kernel `set_authorizer`.
-- **Ambiguity handling:** Asks back with `value: null, sql: null` when a question is underspecified (e.g., *"What is the ROAS?"* or *"Which city is the best?"*).
+- **Read-only safety:** Refuses writes/DDL/DML with `value: null, sql: null` via regex gate, AST/tokenizer check, and SQLite `mode=ro` + kernel `set_authorizer`.
+- **Ambiguity handling:** Asks back with `value: null, sql: null` on underspecified questions (e.g., *"What is the ROAS?"*, *"Which city is the best?"*, *"What happened last week?"*).
 
 ---
 
-## Metric Decisions Summary
+## Deploy on Hugging Face Spaces (Docker)
 
-Full definitions live in `semantic/metrics.yaml`:
-- **GMV:** `SUM(items_value_inr)` on deduplicated `status = 'delivered'` orders.
-- **CTR:** Clicks divided by total impressions (`2.29%`; viewable CTR `3.52%`, viewability flat at `~65%`).
-- **Attribution Window:** `24h` primary (`5.25%` CVR, `3.12x` naive ROAS) and `72h` extended tail (`6.26%` CVR, `3.71x` naive ROAS), chosen from the empirical `12×` lag-cliff drop after `72h`.
-- **Week:** Project Weeks `1–26` (Mon–Sun starting `2026-04-06`; Week 21 = `2026-08-24` to `2026-08-30`).
+1. Create a new **Space** → SDK: **Docker** → **Public**.
+2. Push this repo (or connect GitHub Actions / Hugging Face remote).
+3. In **Settings → Variables and secrets**, add optional secrets: `GROQ_API_KEY` and `GEMINI_API_KEY`.
+4. The `Dockerfile` automatically downloads the dataset, builds `data/tomato.db`, runs all 30 DQ tests, and starts FastAPI on port `7860` with zero login required.
