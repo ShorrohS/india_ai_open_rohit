@@ -1,0 +1,237 @@
+{
+  "budget_optimizer": {
+    "tiers": [
+      {
+        "tier": "rating < 4.0",
+        "iroas": 0.434,
+        "n": 92,
+        "total_spend_inr": 1823940.01
+      },
+      {
+        "tier": "rating 4.0-4.3",
+        "iroas": 0.442,
+        "n": 201,
+        "total_spend_inr": 3786048.83
+      },
+      {
+        "tier": "rating >= 4.4",
+        "iroas": 0.685,
+        "n": 118,
+        "total_spend_inr": 2164405.18
+      }
+    ],
+    "recommended_shift_inr": 911970.01,
+    "estimated_incremental_gmv_gain_inr": 228904.47,
+    "note": "Illustrative linear reallocation; run a randomized geo-holdout before scaling.",
+    "pre_campaign_clicks_to_refund": {
+      "clicks": 368,
+      "inr": 3560.54
+    },
+    "daily_budget_overruns_to_cap": {
+      "campaign_days": 1408,
+      "excess_inr": 69087.83
+    }
+  },
+  "forecast_14d": {
+    "history_tail": [
+      {
+        "date": "2026-09-14",
+        "gmv_inr": 2607626.0
+      },
+      {
+        "date": "2026-09-15",
+        "gmv_inr": 2132130.0
+      },
+      {
+        "date": "2026-09-16",
+        "gmv_inr": 2143295.0
+      },
+      {
+        "date": "2026-09-17",
+        "gmv_inr": 2255656.0
+      },
+      {
+        "date": "2026-09-18",
+        "gmv_inr": 2523098.0
+      },
+      {
+        "date": "2026-09-19",
+        "gmv_inr": 2931614.0
+      },
+      {
+        "date": "2026-09-20",
+        "gmv_inr": 2863542.0
+      },
+      {
+        "date": "2026-09-21",
+        "gmv_inr": 2238043.0
+      },
+      {
+        "date": "2026-09-22",
+        "gmv_inr": 2191834.0
+      },
+      {
+        "date": "2026-09-23",
+        "gmv_inr": 2140928.0
+      },
+      {
+        "date": "2026-09-24",
+        "gmv_inr": 2336427.0
+      },
+      {
+        "date": "2026-09-25",
+        "gmv_inr": 2626697.0
+      },
+      {
+        "date": "2026-09-26",
+        "gmv_inr": 2891712.0
+      },
+      {
+        "date": "2026-09-27",
+        "gmv_inr": 2784386.0
+      },
+      {
+        "date": "2026-09-28",
+        "gmv_inr": 2136229.0
+      },
+      {
+        "date": "2026-09-29",
+        "gmv_inr": 2132988.0
+      },
+      {
+        "date": "2026-09-30",
+        "gmv_inr": 2159933.0
+      },
+      {
+        "date": "2026-10-01",
+        "gmv_inr": 2267084.0
+      },
+      {
+        "date": "2026-10-02",
+        "gmv_inr": 2552212.0
+      },
+      {
+        "date": "2026-10-03",
+        "gmv_inr": 2893880.0
+      },
+      {
+        "date": "2026-10-04",
+        "gmv_inr": 2706089.0
+      }
+    ],
+    "daily_sigma_inr": 184204.42,
+    "horizon": [
+      {
+        "date": "2026-10-05",
+        "weekday": "Mon",
+        "pred_gmv_inr": 2202353.31,
+        "ci_low": 1834922.04,
+        "ci_high": 2569784.58
+      },
+      {
+        "date": "2026-10-06",
+        "weekday": "Tue",
+        "pred_gmv_inr": 2091317.18,
+        "ci_low": 1717604.58,
+        "ci_high": 2465029.78
+      },
+      {
+        "date": "2026-10-07",
+        "weekday": "Wed",
+        "pred_gmv_inr": 2077800.81,
+        "ci_low": 1697910.72,
+        "ci_high": 2457690.9
+      },
+      {
+        "date": "2026-10-08",
+        "weekday": "Thu",
+        "pred_gmv_inr": 2213057.43,
+        "ci_low": 1827088.72,
+        "ci_high": 2599026.15
+      },
+      {
+        "date": "2026-10-09",
+        "weekday": "Fri",
+        "pred_gmv_inr": 2606489.43,
+        "ci_low": 2214536.35,
+        "ci_high": 2998442.52
+      },
+      {
+        "date": "2026-10-10",
+        "weekday": "Sat",
+        "pred_gmv_inr": 2995395.68,
+        "ci_low": 2597548.24,
+        "ci_high": 3393243.13
+      },
+      {
+        "date": "2026-10-11",
+        "weekday": "Sun",
+        "pred_gmv_inr": 2751268.18,
+        "ci_low": 2347612.44,
+        "ci_high": 3154923.93
+      },
+      {
+        "date": "2026-10-12",
+        "weekday": "Mon",
+        "pred_gmv_inr": 2194769.27,
+        "ci_low": 1785387.62,
+        "ci_high": 2604150.91
+      },
+      {
+        "date": "2026-10-13",
+        "weekday": "Tue",
+        "pred_gmv_inr": 2083733.14,
+        "ci_low": 1668704.59,
+        "ci_high": 2498761.69
+      },
+      {
+        "date": "2026-10-14",
+        "weekday": "Wed",
+        "pred_gmv_inr": 2070216.77,
+        "ci_low": 1649617.11,
+        "ci_high": 2490816.42
+      },
+      {
+        "date": "2026-10-15",
+        "weekday": "Thu",
+        "pred_gmv_inr": 2205473.39,
+        "ci_low": 1779375.47,
+        "ci_high": 2631571.31
+      },
+      {
+        "date": "2026-10-16",
+        "weekday": "Fri",
+        "pred_gmv_inr": 2598905.39,
+        "ci_low": 2167379.25,
+        "ci_high": 3030431.53
+      },
+      {
+        "date": "2026-10-17",
+        "weekday": "Sat",
+        "pred_gmv_inr": 2987811.64,
+        "ci_low": 2550924.72,
+        "ci_high": 3424698.56
+      },
+      {
+        "date": "2026-10-18",
+        "weekday": "Sun",
+        "pred_gmv_inr": 2743684.14,
+        "ci_low": 2301501.43,
+        "ci_high": 3185866.85
+      }
+    ]
+  },
+  "anomaly_alerts": [
+    {
+      "severity": "critical",
+      "city": "Kolkata",
+      "week_num": 21,
+      "metric": "payment_failed_rate_pct",
+      "value": 18.59,
+      "baseline_median": 1.51,
+      "robust_z_score": 85.2,
+      "attempts": 3485,
+      "failed": 648
+    }
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "national_masking": {
+    "all_india_w20_gmv": 17249386.0,
+    "all_india_w21_gmv": 17364122.0,
+    "all_india_diff_inr": 114736.0,
+    "all_india_pct_chg": 0.67,
+    "other_8_cities_pct_chg": 3.33,
+    "by_city": [
+      {
+        "city": "Kolkata",
+        "w20_gmv": 1895020.0,
+        "w21_gmv": 1498844.0,
+        "diff_inr": -396176.0,
+        "pct_chg": -20.91
+      },
+      {
+        "city": "Bengaluru",
+        "w20_gmv": 1940365.0,
+        "w21_gmv": 1866430.0,
+        "diff_inr": -73935.0,
+        "pct_chg": -3.81
+      },
+      {
+        "city": "Hyderabad",
+        "w20_gmv": 1747256.0,
+        "w21_gmv": 1718726.0,
+        "diff_inr": -28530.0,
+        "pct_chg": -1.63
+      },
+      {
+        "city": "Chennai",
+        "w20_gmv": 1966286.0,
+        "w21_gmv": 1967296.0,
+        "diff_inr": 1010.0,
+        "pct_chg": 0.05
+      },
+      {
+        "city": "Delhi",
+        "w20_gmv": 1968016.0,
+        "w21_gmv": 2041622.0,
+        "diff_inr": 73606.0,
+        "pct_chg": 3.74
+      },
+      {
+        "city": "Ahmedabad",
+        "w20_gmv": 1964706.0,
+        "w21_gmv": 2043020.0,
+        "diff_inr": 78314.0,
+        "pct_chg": 3.99
+      },
+      {
+        "city": "Jaipur",
+        "w20_gmv": 2172684.0,
+        "w21_gmv": 2268173.0,
+        "diff_inr": 95489.0,
+        "pct_chg": 4.39
+      },
+      {
+        "city": "Mumbai",
+        "w20_gmv": 1663036.0,
+        "w21_gmv": 1825199.0,
+        "diff_inr": 162163.0,
+        "pct_chg": 9.75
+      },
+      {
+        "city": "Pune",
+        "w20_gmv": 1932017.0,
+        "w21_gmv": 2134812.0,
+        "diff_inr": 202795.0,
+        "pct_chg": 10.5
+      }
+    ]
+  },
+  "kolkata_lmdi": {
+    "w20": {
+      "sessions": 19664,
+      "attempts": 3523,
+      "delivered": 3344,
+      "cancelled": 126,
+      "payment_failed": 53,
+      "gmv": 1895020.0
+    },
+    "w21": {
+      "sessions": 19382,
+      "attempts": 3485,
+      "delivered": 2704,
+      "cancelled": 133,
+      "payment_failed": 648,
+      "gmv": 1498844.0
+    },
+    "total_drop_inr": -396176.0,
+    "traffic_effect_inr": -24400.02,
+    "traffic_share_pct": 6.2,
+    "conversion_effect_inr": -334445.24,
+    "conversion_share_pct": 84.4,
+    "aov_effect_inr": -37330.74,
+    "aov_share_pct": 9.4
+  },
+  "impact_sizing": {
+    "upi_740_attempts": 940,
+    "upi_740_failed": 606,
+    "upi_740_fail_pct": 64.47,
+    "excess_upi_failures": 591.9,
+    "direct_upi_loss_inr": 348557.84,
+    "wow_drop_inr": -396176.0,
+    "counterfactual_expected_gmv": 1958076.23,
+    "counterfactual_shortfall_inr": -459232.23,
+    "payment_failed_z_score": 81.4
+  },
+  "rain_red_herring": {
+    "pearson_r_other_233_city_weeks": 0.166,
+    "p_value": 0.0113,
+    "note": "Rain correlates POSITIVELY with GMV elsewhere; Aug 30 recovered fully during 29.1 mm rain once 7.4.1 shipped."
+  },
+  "segments_kolkata_w21": [
+    {
+      "platform": "android",
+      "app_version": "7.3.5",
+      "attempts": 471,
+      "upi_attempts": 323,
+      "upi_failed": 4,
+      "upi_fail_pct": 1.24,
+      "non_upi_fail_pct": 0.68,
+      "gmv_delivered": 242034.0
+    },
+    {
+      "platform": "android",
+      "app_version": "7.4.0",
+      "attempts": 1374,
+      "upi_attempts": 940,
+      "upi_failed": 606,
+      "upi_fail_pct": 64.47,
+      "non_upi_fail_pct": 2.76,
+      "gmv_delivered": 397428.0
+    },
+    {
+      "platform": "android",
+      "app_version": "7.4.1",
+      "attempts": 373,
+      "upi_attempts": 260,
+      "upi_failed": 5,
+      "upi_fail_pct": 1.92,
+      "non_upi_fail_pct": 0.88,
+      "gmv_delivered": 202305.0
+    },
+    {
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "attempts": 1011,
+      "upi_attempts": 696,
+      "upi_failed": 12,
+      "upi_fail_pct": 1.72,
+      "non_upi_fail_pct": 1.59,
+      "gmv_delivered": 527252.0
+    },
+    {
+      "platform": "web",
+      "app_version": "web",
+      "attempts": 256,
+      "upi_attempts": 184,
+      "upi_failed": 2,
+      "upi_fail_pct": 1.09,
+      "non_upi_fail_pct": 0.0,
+      "gmv_delivered": 129825.0
+    }
+  ],
+  "daily_kolkata_recovery": [
+    {
+      "date": "2026-08-20",
+      "attempts": 418,
+      "delivered": 395,
+      "payment_failed": 10,
+      "fail_pct": 2.39,
+      "v740_att": 0,
+      "v741_att": 0,
+      "gmv_inr": 238180.0,
+      "rain_mm": 0.0
+    },
+    {
+      "date": "2026-08-21",
+      "attempts": 505,
+      "delivered": 489,
+      "payment_failed": 7,
+      "fail_pct": 1.39,
+      "v740_att": 0,
+      "v741_att": 0,
+      "gmv_inr": 276184.0,
+      "rain_mm": 4.9
+    },
+    {
+      "date": "2026-08-22",
+      "attempts": 632,
+      "delivered": 601,
+      "payment_failed": 7,
+      "fail_pct": 1.11,
+      "v740_att": 0,
+      "v741_att": 0,
+      "gmv_inr": 340182.0,
+      "rain_mm": 4.9
+    },
+    {
+      "date": "2026-08-23",
+      "attempts": 610,
+      "delivered": 581,
+      "payment_failed": 6,
+      "fail_pct": 0.98,
+      "v740_att": 0,
+      "v741_att": 0,
+      "gmv_inr": 334781.0,
+      "rain_mm": 19.3
+    },
+    {
+      "date": "2026-08-24",
+      "attempts": 462,
+      "delivered": 397,
+      "payment_failed": 44,
+      "fail_pct": 9.52,
+      "v740_att": 86,
+      "v741_att": 0,
+      "gmv_inr": 207047.0,
+      "rain_mm": 32.5
+    },
+    {
+      "date": "2026-08-25",
+      "attempts": 416,
+      "delivered": 307,
+      "payment_failed": 99,
+      "fail_pct": 23.8,
+      "v740_att": 186,
+      "v741_att": 0,
+      "gmv_inr": 170429.0,
+      "rain_mm": 44.6
+    },
+    {
+      "date": "2026-08-26",
+      "attempts": 426,
+      "delivered": 311,
+      "payment_failed": 99,
+      "fail_pct": 23.24,
+      "v740_att": 239,
+      "v741_att": 0,
+      "gmv_inr": 169875.0,
+      "rain_mm": 26.6
+    },
+    {
+      "date": "2026-08-27",
+      "attempts": 492,
+      "delivered": 348,
+      "payment_failed": 125,
+      "fail_pct": 25.41,
+      "v740_att": 270,
+      "v741_att": 0,
+      "gmv_inr": 190489.0,
+      "rain_mm": 29.2
+    },
+    {
+      "date": "2026-08-28",
+      "attempts": 519,
+      "delivered": 378,
+      "payment_failed": 123,
+      "fail_pct": 23.7,
+      "v740_att": 266,
+      "v741_att": 0,
+      "gmv_inr": 212762.0,
+      "rain_mm": 28.5
+    },
+    {
+      "date": "2026-08-29",
+      "attempts": 585,
+      "delivered": 412,
+      "payment_failed": 149,
+      "fail_pct": 25.47,
+      "v740_att": 327,
+      "v741_att": 0,
+      "gmv_inr": 235049.0,
+      "rain_mm": 50.2
+    },
+    {
+      "date": "2026-08-30",
+      "attempts": 585,
+      "delivered": 551,
+      "payment_failed": 9,
+      "fail_pct": 1.54,
+      "v740_att": 0,
+      "v741_att": 373,
+      "gmv_inr": 313193.0,
+      "rain_mm": 29.1
+    },
+    {
+      "date": "2026-08-31",
+      "attempts": 426,
+      "delivered": 394,
+      "payment_failed": 5,
+      "fail_pct": 1.17,
+      "v740_att": 0,
+      "v741_att": 0,
+      "gmv_inr": 226971.0,
+      "rain_mm": 13.4
+    },
+    {
+      "date": "2026-09-01",
+      "attempts": 424,
+      "delivered": 404,
+      "payment_failed": 7,
+      "fail_pct": 1.65,
+      "v740_att": 0,
+      "v741_att": 0,
+      "gmv_inr": 226895.0,
+      "rain_mm": 12.8
+    },
+    {
+      "date": "2026-09-02",
+      "attempts": 413,
+      "delivered": 390,
+      "payment_failed": 7,
+      "fail_pct": 1.69,
+      "v740_att": 0,
+      "v741_att": 0,
+      "gmv_inr": 236122.0,
+      "rain_mm": 0.0
+    }
+  ]
+}

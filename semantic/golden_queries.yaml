@@ -1,0 +1,79 @@
+# Curated few-shot examples for lightweight BM25/keyword retrieval in the AI analyst.
+# Keeps SQL generation grounded on our exact SQLite schema & metric definitions.
+
+examples:
+  - question: "What was total GMV over the six months?"
+    sql: |
+      SELECT ROUND(SUM(items_value_inr), 2) AS gmv_inr
+      FROM fct_orders
+      WHERE status = 'delivered';
+
+  - question: "How many restaurants ran Boost at least once?"
+    sql: |
+      SELECT COUNT(DISTINCT restaurant_id) AS advertisers
+      FROM dim_campaigns;
+
+  - question: "What is the overall CTR of Boost?"
+    sql: |
+      SELECT ROUND(100.0 * (SELECT COUNT(*) FROM fct_ad_clicks) / SUM(impressions), 4) AS ctr_pct
+      FROM fct_ad_impressions;
+
+  - question: "What was total ad spend?"
+    sql: |
+      SELECT ROUND(SUM(cost_inr), 2) AS total_ad_spend_inr
+      FROM fct_ad_clicks;
+
+  - question: "What is the ROAS of Boost the way sales measures it?"
+    sql: |
+      SELECT ROUND(
+        SUM(CASE WHEN is_last_click_deliv_24h = 1 THEN items_value_inr ELSE 0 END)
+        / (SELECT SUM(cost_inr) FROM fct_ad_clicks),
+        4
+      ) AS sales_roas_24h
+      FROM fct_attribution;
+
+  - question: "Which city has the highest CTR?"
+    sql: |
+      WITH ci AS (
+        SELECT city, SUM(impressions) AS imps
+        FROM fct_ad_impressions GROUP BY city
+      ),
+      cc AS (
+        SELECT city, COUNT(*) AS clicks
+        FROM fct_ad_clicks GROUP BY city
+      )
+      SELECT ci.city, ROUND(100.0 * cc.clicks / ci.imps, 4) AS ctr_pct
+      FROM ci JOIN cc ON ci.city = cc.city
+      ORDER BY ctr_pct DESC
+      LIMIT 1;
+
+  - question: "What share of orders were cancelled and payment failed?"
+    sql: |
+      SELECT
+        status,
+        COUNT(*) AS orders,
+        ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM fct_orders), 4) AS share_pct
+      FROM fct_orders
+      GROUP BY status
+      ORDER BY orders DESC;
+
+  - question: "Which restaurant spent the most on Boost?"
+    sql: |
+      SELECT k.restaurant_id, r.name, r.city, ROUND(SUM(k.cost_inr), 2) AS spend_inr
+      FROM fct_ad_clicks k
+      JOIN dim_restaurants r ON k.restaurant_id = r.restaurant_id
+      GROUP BY k.restaurant_id, r.name, r.city
+      ORDER BY spend_inr DESC
+      LIMIT 1;
+
+  - question: "What is average order value in Bengaluru?"
+    sql: |
+      SELECT ROUND(AVG(items_value_inr), 2) AS aov_inr
+      FROM fct_orders
+      WHERE status = 'delivered' AND city = 'Bengaluru';
+
+  - question: "How many orders failed at payment in Kolkata in week 21?"
+    sql: |
+      SELECT COUNT(*) AS payment_failed_orders
+      FROM fct_orders
+      WHERE city = 'Kolkata' AND week_num = 21 AND status = 'payment_failed';

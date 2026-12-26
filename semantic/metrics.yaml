@@ -1,0 +1,71 @@
+# Canonical Metric Definitions for Tomato Ads (v1.0)
+# Single source of truth used by SQL reports, dashboards, and the AI analyst.
+
+calendar:
+  timezone: "IST"
+  week_1_start: "2026-04-06"   # Monday; 26 full Mon-Sun weeks ending Sunday 2026-10-04
+  early_launch_date: "2026-06-01"
+  early_cities: ["Bengaluru", "Hyderabad", "Pune", "Chennai"]
+  late_launch_date: "2026-07-27"
+  late_cities: ["Ahmedabad", "Delhi", "Jaipur", "Kolkata", "Mumbai"]
+
+ambiguity_resolutions:
+  gmv: "Sum of items_value_inr on deduplicated delivered orders (excludes cancelled, payment_failed, and delivery_fee_inr)."
+  ad_spend: "Sum of cost_inr across all rows in fct_ad_clicks (pre-campaign clicks are only INR 3,560.54 / 0.046% and flagged)."
+  ctr: "Total clicks divided by total impressions (viewable CTR is also tracked; viewability is flat at ~65% across all cities)."
+  conversion_rate: "Share of clicks followed by a delivered order from the same restaurant+customer within 24h (primary) or 72h (extended tail before 12x cliff drop)."
+  attributed_order: "Last-click (nearest prior click) matching the same restaurant+customer on a unique delivered order within 24h (primary) or 72h."
+  roas_sales: "Naive last-click 24h delivered items_value_inr divided by total ad spend (~3.12x). Non-causal!"
+  incremental_roas: "Causal Difference-in-Differences incremental GMV divided by ad spend (~0.49x-0.59x), comparing Early vs Late city rollout and excluding Kolkata Week 21."
+  active_campaign: "A campaign where date BETWEEN start_date AND end_date."
+  week: "Project Week 1..26 starting Mon 2026-04-06 (Week 21 = 2026-08-24 to 2026-08-30, ISO W35)."
+
+metrics:
+  gmv:
+    label: "GMV (Delivered Items Value)"
+    unit: "INR"
+    table: "fct_orders"
+    sql: "ROUND(SUM(items_value_inr), 2)"
+    filter: "status = 'delivered'"
+    alternatives:
+      net_collected: "SUM(items_value_inr + delivery_fee_inr - discount_inr)"
+      gross_billed: "SUM(items_value_inr + delivery_fee_inr)"
+
+  ad_spend:
+    label: "Total Ad Spend"
+    unit: "INR"
+    table: "fct_ad_clicks"
+    sql: "ROUND(SUM(cost_inr), 2)"
+
+  ctr:
+    label: "Click-Through Rate (CTR)"
+    unit: "fraction_or_percent"
+    sql: "ROUND(100.0 * (SELECT COUNT(*) FROM fct_ad_clicks) / SUM(impressions), 4)"
+    table: "fct_ad_impressions"
+    alternatives:
+      viewable_ctr: "clicks / SUM(viewable_impressions)"
+
+  cvr_24h:
+    label: "Click-to-Order Conversion Rate (24h Delivered)"
+    unit: "percent"
+    table: "fct_attribution"
+    sql: "ROUND(100.0 * COUNT(DISTINCT CASE WHEN status = 'delivered' AND lag_hours <= 24 THEN click_id END) / (SELECT COUNT(*) FROM fct_ad_clicks), 4)"
+
+  cvr_72h:
+    label: "Click-to-Order Conversion Rate (72h Delivered)"
+    unit: "percent"
+    table: "fct_attribution"
+    sql: "ROUND(100.0 * COUNT(DISTINCT CASE WHEN status = 'delivered' AND lag_hours <= 72 THEN click_id END) / (SELECT COUNT(*) FROM fct_ad_clicks), 4)"
+
+  roas_sales_24h:
+    label: "Attributed ROAS (Sales 24h Last-Click)"
+    unit: "ratio"
+    table: "fct_attribution"
+    sql: "ROUND(SUM(CASE WHEN is_last_click_deliv_24h = 1 THEN items_value_inr ELSE 0 END) / (SELECT SUM(cost_inr) FROM fct_ad_clicks), 4)"
+    caveat: "NON-CAUSAL last-click ROAS (~3.12x). Do not confuse with causal incremental ROAS (~0.49x-0.59x)."
+
+  incremental_roas:
+    label: "Incremental ROAS (Causal Staggered DiD)"
+    unit: "ratio"
+    method: "python_tool:analysis/incrementality.py"
+    caveat: "Causal estimate from Early vs Late city rollout (Weeks 1-8 vs 9-16), controlling for rain and festivals."

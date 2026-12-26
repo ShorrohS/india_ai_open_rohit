@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "week_1_start": "2026-04-06",
+  "data_end_date": "2026-10-04",
+  "incidents": [
+    {
+      "id": "INC-2026-W21-KOL",
+      "severity": "critical",
+      "city": "Kolkata",
+      "week_num": 21,
+      "date_range": ["2026-08-24", "2026-08-29"],
+      "resolved_date": "2026-08-30",
+      "root_cause": "Android app_version 7.4.0 UPI checkout bug (64.47% UPI failure rate, 606/940). Fixed in 7.4.1.",
+      "exclude_from_did": true
+    }
+  ]
+}
