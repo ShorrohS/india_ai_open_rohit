@@ -14,6 +14,7 @@ Endpoints:
 """
 
 import json
+import os
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -56,6 +57,10 @@ def health() -> dict[str, Any]:
         "status": "ok",
         "db_exists": DB_PATH.exists(),
         "analysis_ready": (REPORTS_DIR / "incrementality.json").exists(),
+        "llm_configured": {
+            "groq": bool(os.getenv("GROQ_API_KEY", "").strip()),
+            "gemini": bool(os.getenv("GEMINI_API_KEY", "").strip()),
+        },
     }
 
 

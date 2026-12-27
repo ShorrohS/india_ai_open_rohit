@@ -1,6 +1,7 @@
 # Secrets & local settings (NEVER push API keys to GitHub!)
 .env
 .env.*
+!.env.example
 
 # Raw CSV files & large generated databases (keep repo light & clean)
 data/*.csv

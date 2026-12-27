@@ -1,0 +1,11 @@
+# Never copy secrets, git history, or huge local DBs into the Docker image
+.git
+.env
+.env.*
+data/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vscode/
+.idea/

@@ -31,6 +31,21 @@ DB_PATH = ROOT / "data" / "tomato.db"
 SEMANTIC_DIR = ROOT / "semantic"
 REPORTS_DIR = ROOT / "reports"
 
+
+def _load_dotenv(env_path: Path) -> None:
+    """Zero-dependency .env loader (never overrides real environment/HF Secrets)."""
+    if not env_path.exists():
+        return
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_dotenv(ROOT / ".env")
+
 SCHEMA_SUMMARY = """
 SQLite tables (read-only):
 - dim_restaurants(restaurant_id, name, city, cuisine, rating, avg_item_price, onboarded_at, is_early_cohort, is_advertiser, city_launch_date)
@@ -48,6 +63,7 @@ Rules:
 - 9 canonical cities: Ahmedabad, Bengaluru, Chennai, Delhi, Hyderabad, Jaipur, Kolkata, Mumbai, Pune.
 - Project Week 1 starts Mon 2026-04-06 (Week 21 = 2026-08-24 to 2026-08-30).
 - GMV = SUM(items_value_inr) WHERE status = 'delivered' on fct_orders.
+- Use NULLIF(denominator, 0) for ratios and ROUND(..., 4) for numeric outputs.
 - Always output valid SQLite SELECT or WITH SQL only.
 """
 
