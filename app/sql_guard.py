@@ -101,7 +101,7 @@ def _readonly_authorizer(action, arg1, arg2, db_name, trigger_name):
     return sqlite3.SQLITE_OK if action in ALLOWED_SQLITE_ACTIONS else sqlite3.SQLITE_DENY
 
 
-def execute_readonly_query(db_path: Path, sql: str, timeout_sec: float = 5.0, max_rows: int = 200):
+def execute_readonly_query(db_path: Path, sql: str, timeout_sec: float = 12.0, max_rows: int = 200):
     """
     Validate and execute a single read-only SQL query against SQLite.
     Returns (columns, rows, safe_sql).

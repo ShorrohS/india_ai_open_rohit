@@ -3,243 +3,645 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tomato Ads — Analytics, Incrementality & AI Analyst</title>
+  <title>Tomato Ads · Executive Analytics &amp; AI Analyst</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f6f7fb;
-      --card: #ffffff;
-      --ink: #111827;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --brand: #e23744;
-      --brand-soft: #fef2f2;
-      --teal: #0f766e;
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --crimson: #dc2626;
+      --crimson-soft: #fef2f2;
+      --crimson-border: #fecaca;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --blue: #1e40af;
+      --blue-soft: #eff6ff;
       --amber: #b45309;
-      --blue: #1d4ed8;
+      --amber-soft: #fffbeb;
+      --shadow-sm: 0 1px 2px rgba(15,23,42,.04), 0 1px 3px rgba(15,23,42,.04);
+      --shadow-md: 0 8px 24px rgba(15,23,42,.08);
+      --radius: 14px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "Plus Jakarta Sans", "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--ink); line-height: 1.45;
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; margin: 0; }
+
+    /* Top sticky executive bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
     }
-    header {
-      background: #111827; color: #fff; padding: 14px 24px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    .topbar-inner {
+      max-width: 1320px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
-    .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--brand); display: inline-block; }
-    header a.pdf-btn {
-      background: var(--brand); color: #fff; text-decoration: none;
-      padding: 7px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, #e23744 0%, #b91c1c 100%);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-family: var(--font-display); font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(226,55,68,.28);
     }
-    .tabs {
-      display: flex; gap: 6px; padding: 12px 24px 0; background: #fff; border-bottom: 1px solid var(--line);
-      overflow-x: auto;
+    .brand-title { font-family: var(--font-display); font-weight: 800; font-size: 1rem; color: var(--ink); line-height: 1.1; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+      padding: 7px 13px; border-radius: 9px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: all .15s ease;
+    }
+    .btn:hover { background: var(--surface-soft); border-color: #94a3b8; }
+    .btn-primary {
+      background: var(--ink); color: #fff; border-color: var(--ink);
+    }
+    .btn-primary:hover { background: #1e293b; border-color: #1e293b; }
+    .btn-crimson {
+      background: #e23744; color: #fff; border-color: #e23744;
+    }
+    .btn-crimson:hover { background: #c81e2b; border-color: #c81e2b; }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+
+    /* Sub-nav pill tabs */
+    .nav-row {
+      max-width: 1320px; margin: 0 auto; padding: 0 24px 10px;
+      display: flex; align-items: center; gap: 4px; overflow-x: auto;
     }
     .tab {
-      border: none; background: transparent; padding: 10px 16px; cursor: pointer;
-      font-size: 0.92rem; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent;
-      white-space: nowrap;
+      border: none; background: transparent; color: var(--muted);
+      padding: 7px 13px; border-radius: 8px; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all .15s ease;
     }
-    .tab.active { color: var(--brand); border-bottom-color: var(--brand); }
-    main { max-width: 1240px; margin: 0 auto; padding: 20px 24px 48px; }
-    .panel { display: none; }
+    .tab:hover { color: var(--ink); background: var(--surface-soft); }
+    .tab.active { color: var(--ink); background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+    /* Main container */
+    main { max-width: 1320px; margin: 0 auto; padding: 20px 24px 56px; }
+    .panel { display: none; animation: fadeIn .18s ease; }
     .panel.active { display: block; }
-    .alert-banner {
-      background: var(--brand-soft); border: 1px solid #fecaca; color: #991b1b;
-      padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 0.9rem;
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero executive strip */
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px;
+      box-shadow: var(--shadow-sm); margin-bottom: 18px;
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: center;
     }
-    .filters {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: #b91c1c; background: var(--crimson-soft); border: 1px solid var(--crimson-border);
+      padding: 3px 9px; border-radius: 999px; margin-bottom: 10px;
     }
-    .filters label { display: flex; flex-direction: column; font-size: 0.78rem; color: var(--muted); font-weight: 600; gap: 4px; }
-    select, input[type="number"], input[type="text"] {
-      padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.9rem; background: #fff;
+    .hero h1 { font-size: 1.55rem; line-height: 1.22; color: var(--ink); }
+    .hero p { margin: 8px 0 0; font-size: 0.9rem; color: var(--ink-2); max-width: 64ch; }
+
+    /* Sales vs Causal Truth Lens Toggle */
+    .lens-card {
+      background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
     }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi {
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    .lens-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: #e2e8f0; padding: 3px; border-radius: 9px; margin-bottom: 12px;
     }
-    .kpi .lbl { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
-    .kpi .val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
-    .kpi .sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .lens-btn {
+      border: none; background: transparent; padding: 7px 10px; border-radius: 7px;
+      font-size: 0.78rem; font-weight: 700; color: var(--ink-2); cursor: pointer; transition: all .15s;
+    }
+    .lens-btn.active-sales { background: #fff; color: var(--crimson); box-shadow: var(--shadow-sm); }
+    .lens-btn.active-causal { background: #fff; color: var(--emerald); box-shadow: var(--shadow-sm); }
+    .lens-stat { font-family: var(--font-mono); font-size: 2rem; font-weight: 700; line-height: 1; }
+    .lens-meta { font-size: 0.8rem; color: var(--ink-2); margin-top: 6px; }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 960px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
     .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow-sm); margin-bottom: 16px;
     }
-    .card h3 { margin: 0 0 10px; font-size: 0.98rem; }
+    .grid-2 .card, .grid-3 .card { margin-bottom: 0; }
+    .card-hdr { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-hdr h3 { font-size: 0.98rem; color: var(--ink); }
+    .card-hdr p { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); }
     .chart-box { position: relative; height: 270px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
-    th { font-size: 0.76rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.03em; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
-    .badge.red { background: #fee2e2; color: #991b1b; }
-    .badge.green { background: #dcfce7; color: #166534; }
-    .badge.blue { background: #dbeafe; color: #1e40af; }
-    .chat-box { display: flex; flex-direction: column; gap: 12px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chart-box.tall { height: 310px; }
+    .chart-box.short { height: 220px; }
+
+    /* Filters bar */
+    .filters {
+      display: flex; flex-wrap: wrap; align-items: end; gap: 12px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 16px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    select, input[type="number"], input[type="text"] {
+      padding: 7px 11px; border: 1px solid var(--line-strong); border-radius: 8px;
+      font-size: 0.86rem; font-family: var(--font-sans); color: var(--ink); background: #fff;
+      transition: border-color .15s;
+    }
+    select:focus, input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+
+    /* KPI strip */
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px 16px; box-shadow: var(--shadow-sm);
+    }
+    .kpi .lbl { font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi .val { font-family: var(--font-mono); font-size: 1.42rem; font-weight: 700; margin-top: 5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .kpi .sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .kpi.accent-em { border-left: 3px solid var(--emerald); }
+    .kpi.accent-cr { border-left: 3px solid var(--crimson); }
+    .kpi.accent-bl { border-left: 3px solid var(--blue); }
+
+    /* Badges & Callouts */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .badge-red { background: var(--crimson-soft); color: #991b1b; border: 1px solid var(--crimson-border); }
+    .badge-green { background: var(--emerald-soft); color: #065f46; border: 1px solid var(--emerald-border); }
+    .badge-blue { background: var(--blue-soft); color: #1e40af; border: 1px solid #bfdbfe; }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .badge-slate { background: var(--surface-soft); color: var(--ink-2); border: 1px solid var(--line-strong); }
+    .callout {
+      padding: 11px 14px; border-radius: 10px; font-size: 0.83rem; color: var(--ink-2);
+      border: 1px solid var(--line); background: var(--surface-soft); margin-top: 10px;
+    }
+    .callout.green { background: var(--emerald-soft); border-color: var(--emerald-border); color: #064e3b; }
+    .callout.red { background: var(--crimson-soft); border-color: var(--crimson-border); color: #7f1d1d; }
+
+    /* Tables */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #f8fafc; }
+    tr:last-child td { border-bottom: none; }
+    td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* Skeleton loader */
+    .skel {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 6px; height: 22px;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* Searchable restaurant picker */
+    .search-wrap { position: relative; min-width: 310px; flex: 1; max-width: 440px; }
+    .search-results {
+      position: absolute; top: 100%; left: 0; right: 0; z-index: 30;
+      background: #fff; border: 1px solid var(--line-strong); border-radius: 10px;
+      margin-top: 4px; max-height: 260px; overflow-y: auto; box-shadow: var(--shadow-md); display: none;
+    }
+    .search-item { padding: 8px 12px; cursor: pointer; font-size: 0.83rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+    .search-item:hover { background: var(--surface-soft); }
+
+    /* Reality check meter */
+    .reality-bar { margin: 8px 0; }
+    .reality-track { height: 18px; background: var(--surface-soft); border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+    .reality-fill { height: 100%; border-radius: 8px; transition: width .35s ease; }
+
+    /* Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
     .chip {
-      border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px;
-      font-size: 0.82rem; cursor: pointer; color: var(--ink);
+      border: 1px solid var(--line-strong); background: #fff; color: var(--ink-2);
+      border-radius: 999px; padding: 5px 11px; font-size: 0.78rem; font-weight: 500;
+      cursor: pointer; transition: all .15s;
     }
-    .chip:hover { border-color: var(--brand); color: var(--brand); }
-    .ask-row { display: flex; gap: 8px; }
-    .ask-row input { flex: 1; padding: 11px 14px; font-size: 0.95rem; }
-    .btn {
-      background: var(--brand); color: #fff; border: none; border-radius: 8px;
-      padding: 10px 18px; font-weight: 600; cursor: pointer;
+    .chip:hover { border-color: var(--ink); color: var(--ink); background: var(--surface-soft); }
+
+    /* AI Chat messages */
+    .ai-msg {
+      background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px 16px; box-shadow: var(--shadow-sm);
     }
-    .btn:disabled { opacity: 0.6; cursor: wait; }
-    .msg { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; }
-    .msg.user { background: #111827; color: #fff; border-color: #111827; align-self: flex-end; max-width: 80%; }
-    pre { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; }
-    .note { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+    .ai-msg.user {
+      background: var(--ink); color: #fff; border-color: var(--ink);
+      align-self: flex-end; max-width: 82%; font-size: 0.9rem;
+    }
+    .ai-hero-val {
+      font-family: var(--font-mono); font-size: 1.55rem; font-weight: 700; color: var(--emerald);
+      margin: 6px 0 4px;
+    }
+    .ai-prose { font-size: 0.9rem; color: var(--ink); margin: 4px 0 8px; }
+    pre.sql-box {
+      background: #0f172a; color: #e2e8f0; padding: 11px 13px; border-radius: 9px;
+      overflow-x: auto; font-family: var(--font-mono); font-size: 0.76rem; margin: 8px 0 0; line-height: 1.5;
+    }
+    .step-pill { font-size: 0.74rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--surface-soft); border-radius: 8px; }
+
+    /* Slide-over Copilot Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,.32); z-index: 60; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(500px, 100vw); z-index: 70;
+      background: var(--bg); border-left: 1px solid var(--line); box-shadow: -12px 0 36px rgba(15,23,42,.15);
+      transform: translateX(100%); transition: transform .22s ease; display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-hdr {
+      background: #fff; border-bottom: 1px solid var(--line); padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .drawer-foot { background: #fff; border-top: 1px solid var(--line); padding: 12px 16px; }
+
+    /* Trust Footer & DQ Modal */
+    footer {
+      max-width: 1320px; margin: 0 auto; padding: 16px 24px 36px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--line);
+    }
+    .trust-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+      background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: #065f46;
+      font-weight: 700; font-size: 0.75rem; cursor: pointer;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,.42); z-index: 80; display: none; place-items: center; padding: 20px;
+    }
+    .modal-bg.open { display: grid; }
+    .modal {
+      background: #fff; border-radius: 16px; max-width: 680px; width: 100%;
+      padding: 20px 24px; box-shadow: var(--shadow-md); max-height: 85vh; overflow-y: auto;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand"><span class="dot"></span> Tomato Ads · Incrementality & AI Analyst</div>
-    <a class="pdf-btn" href="/report.pdf" target="_blank" rel="noopener">Download 2-Page PDF Report</a>
+
+  <!-- STICKY TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">T</div>
+        <div>
+          <div class="brand-title">Tomato Ads Intelligence</div>
+          <div class="brand-sub">6 Apr – 4 Oct 2026 · 9 Cities · 1,080 Restaurants · 1.66M Rows</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="trust-btn" id="open-dq-btn">✓ 30/30 DQ Tests</button>
+        <a class="btn" href="/report.pdf" target="_blank" rel="noopener">📄 2-Page PDF</a>
+        <button class="btn btn-crimson" id="open-drawer-btn">✦ Ask AI Copilot</button>
+      </div>
+    </div>
+    <nav class="nav-row">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="inc">Incrementality (DiD)</button>
+      <button class="tab" data-tab="rca">Week-21 Root Cause</button>
+      <button class="tab" data-tab="merchant">Merchant View</button>
+      <button class="tab" data-tab="bonus">Budget &amp; Alerts</button>
+      <button class="tab" data-tab="ai">AI Analyst</button>
+    </nav>
   </header>
 
-  <nav class="tabs">
-    <button class="tab active" data-tab="ops">Ads Team Ops</button>
-    <button class="tab" data-tab="restaurant">Restaurant View</button>
-    <button class="tab" data-tab="bonus">Budget & Alerts (Bonus)</button>
-    <button class="tab" data-tab="ai">AI Analyst</button>
-  </nav>
-
   <main>
-    <!-- TAB 1: ADS TEAM OPS -->
-    <section id="tab-ops" class="panel active">
-      <div class="alert-banner">
-        <strong>Key Verdict:</strong> Sales claims <strong>3.12x ROAS</strong> (24h last-click), but clean staggered-rollout DiD finds true incremental ROAS is <strong>~0.50x</strong> (95% CI: 0.25x–0.75x). Meanwhile, Week-21 Kolkata crashed <strong>−20.9%</strong> due to an <strong>Android 7.4.0 UPI bug (64.5% failure)</strong> — hidden by All-India GMV rising +0.67%.
+    <!-- ===================== TAB 1: OVERVIEW ===================== -->
+    <section id="tab-overview" class="panel active">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Executive Verdict · Staggered Natural Experiment</div>
+          <h1>Boost drives real orders — but true return is <span style="color:var(--emerald);">0.50x</span>, not Sales' <span style="color:var(--crimson);">3.12x</span>.</h1>
+          <p>
+            Across 6 months of cleaned data (<strong>1,200</strong> duplicate orders removed, <strong>367</strong> city aliases fixed),
+            Difference-in-Differences isolates <strong>₹0.49–₹0.59</strong> in incremental GMV per ₹1 spent. Separately, a Kolkata-only
+            <strong>Android 7.4.0 UPI bug (64.5% fail)</strong> cost <strong>₹3.49 L</strong> directly in Week 21 — masked by All-India GMV rising +0.67%.
+          </p>
+        </div>
+        <div class="lens-card">
+          <div class="lens-switch">
+            <button class="lens-btn" id="lens-sales">Sales View (Naive)</button>
+            <button class="lens-btn active-causal" id="lens-causal">Causal Truth View</button>
+          </div>
+          <div class="lens-stat" id="lens-val" style="color:var(--emerald);">0.50x</div>
+          <div class="lens-meta" id="lens-desc">
+            Active-campaign DiD iROAS (95% CI: <strong>0.25x–0.75x</strong>). Every ₹1 spent returns ~₹0.50 incremental GMV before food margin.
+          </div>
+        </div>
       </div>
 
       <div class="filters">
-        <label>City
-          <select id="f-city"><option value="ALL">All 9 Cities</option></select>
-        </label>
-        <label>Cuisine
-          <select id="f-cuisine"><option value="ALL">All Cuisines</option></select>
-        </label>
-        <label>Week From
-          <input id="f-wmin" type="number" min="1" max="26" value="1" style="width:76px" />
-        </label>
-        <label>Week To
-          <input id="f-wmax" type="number" min="1" max="26" value="26" style="width:76px" />
-        </label>
-        <button class="btn" id="f-apply" style="padding:8px 16px;">Apply Filters</button>
+        <label class="field">City<select id="f-city"><option value="ALL">All 9 Cities</option></select></label>
+        <label class="field">Cuisine<select id="f-cuisine"><option value="ALL">All Cuisines</option></select></label>
+        <label class="field">Week From<input id="f-wmin" type="number" min="1" max="26" value="1" style="width:76px" /></label>
+        <label class="field">Week To<input id="f-wmax" type="number" min="1" max="26" value="26" style="width:76px" /></label>
+        <button class="btn btn-primary" id="f-apply">Apply</button>
+        <button class="btn" id="f-reset">Reset</button>
+        <button class="btn" id="f-export" style="margin-left:auto;">↓ Export Weekly CSV</button>
       </div>
 
-      <div class="kpis" id="ops-kpis"></div>
+      <div class="kpis" id="ops-kpis">
+        <div class="kpi"><div class="skel"></div></div>
+        <div class="kpi"><div class="skel"></div></div>
+        <div class="kpi"><div class="skel"></div></div>
+        <div class="kpi"><div class="skel"></div></div>
+        <div class="kpi"><div class="skel"></div></div>
+      </div>
 
       <div class="grid-2">
         <div class="card">
-          <h3>Weekly Delivered GMV & Payment Failure Rate</h3>
+          <div class="card-hdr">
+            <div><h3>Weekly Delivered GMV &amp; Payment Failure Rate</h3><p>Notice the Week-21 spike when filtering City = Kolkata</p></div>
+            <span class="badge badge-slate" id="ops-scope-badge">All 9 Cities · W1–W26</span>
+          </div>
           <div class="chart-box"><canvas id="ch-ops-weekly"></canvas></div>
         </div>
         <div class="card">
-          <h3>Naive Sales ROAS vs Causal Incremental ROAS (iROAS)</h3>
-          <div class="chart-box"><canvas id="ch-iroas"></canvas></div>
-          <div class="note">Staggered rollout W1–8 vs W9–16 (rain + festival controlled). Parallel trends Wald p = 0.90 (City ITT GMV).</div>
+          <div class="card-hdr">
+            <div><h3>CTR by City (Total Impressions)</h3><p>Viewability is flat at 65.0%–65.2% across every city</p></div>
+            <span class="badge badge-green">Ahmedabad #1 · 3.33%</span>
+          </div>
+          <div class="chart-box"><canvas id="ch-city-ctr"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: INCREMENTALITY (DiD) ===================== -->
+    <section id="tab-inc" class="panel">
+      <div class="kpis">
+        <div class="kpi accent-cr"><div class="lbl">Sales 24h Last-Click</div><div class="val" style="color:var(--crimson);">3.12x</div><div class="sub">Non-causal (~80–84% organic)</div></div>
+        <div class="kpi accent-em"><div class="lbl">ADV Active DiD iROAS</div><div class="val" style="color:var(--emerald);">0.50x</div><div class="sub">95% CI: 0.25x – 0.75x (p = 8e-5)</div></div>
+        <div class="kpi accent-em"><div class="lbl">City-Level ITT iROAS</div><div class="val">0.56x</div><div class="sub">All 1,080 rests · CI: 0.07x–1.05x</div></div>
+        <div class="kpi accent-bl"><div class="lbl">Role-Reversal DiD</div><div class="val">0.59x</div><div class="sub">W17–26 Late ON vs Early steady</div></div>
+        <div class="kpi"><div class="lbl">Non-Adv Spillover</div><div class="val">+0.19</div><div class="sub">ord/wk (p = 0.37 · no cannibalization)</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hdr">
+            <div><h3>Event-Study Parallel Trends (City ITT GMV, Ref = W8)</h3><p>Flat around ₹0 pre-launch (W1–W7 Wald F = 0.40, p = 0.90) → lifts after W9</p></div>
+            <span class="badge badge-green">Assumptions Hold</span>
+          </div>
+          <div class="chart-box tall"><canvas id="ch-event-study"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">
+            <div><h3>Why ADV vs NON Fails — Selection-on-Growth Proof</h3><p>Late ADV grew +1.09 ord/wk in W9–16 <em>before</em> Boost launched on Jul 27!</p></div>
+            <span class="badge badge-amber">Key Walkthrough Insight</span>
+          </div>
+          <div class="chart-box tall"><canvas id="ch-cohort-lines"></canvas></div>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <h3>CTR by City (Total Impressions)</h3>
-          <div class="chart-box"><canvas id="ch-city-ctr"></canvas></div>
+          <div class="card-hdr">
+            <div><h3>Naive ROAS vs Every Clean Causal Estimator</h3><p>Even upper CI bound (1.05x) decisively rejects Sales' 3.12x claim</p></div>
+          </div>
+          <div class="chart-box"><canvas id="ch-iroas-compare"></canvas></div>
         </div>
         <div class="card">
-          <h3>Week-21 Kolkata Root Cause — Platform × App Version</h3>
-          <table>
-            <thead><tr><th>Platform</th><th>Version</th><th>Attempts</th><th>UPI Fail %</th><th>Non-UPI Fail %</th></tr></thead>
-            <tbody id="tbl-w21"></tbody>
-          </table>
-          <div class="note" id="w21-note"></div>
+          <div class="card-hdr">
+            <div><h3>Heterogeneous Causal iROAS (ADV-ACT W1–16)</h3><p>Targeting lever: higher-rated restaurants convert ad spend far better</p></div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Segment</th><th class="num">n Adv</th><th class="num">iROAS</th><th class="num">95% CI</th><th class="num">p-value</th></tr></thead>
+              <tbody id="tbl-het"></tbody>
+            </table>
+          </div>
+          <div class="callout green">
+            <strong>Honest Uncertainty Caveat:</strong> With only <strong>G = 9 cities</strong> (4 treated, 5 control), collapsed city-level exact Fisher randomization gives <strong>p = 0.254</strong>. Recommend a 20% pincode geo-holdout test before large pricing rollouts.
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: RESTAURANT VIEW -->
-    <section id="tab-restaurant" class="panel">
-      <div class="filters">
-        <label style="min-width:300px">Select Restaurant (advertisers listed first)
-          <select id="r-select"></select>
-        </label>
+    <!-- ===================== TAB 3: WEEK-21 ROOT CAUSE ===================== -->
+    <section id="tab-rca" class="panel">
+      <div class="kpis">
+        <div class="kpi accent-bl"><div class="lbl">All-India W20→W21</div><div class="val">+0.67%</div><div class="sub">+₹1.15 L (masked Kolkata!)</div></div>
+        <div class="kpi accent-cr"><div class="lbl">Kolkata W20→W21</div><div class="val" style="color:var(--crimson);">−20.91%</div><div class="sub">−₹3.96 L (−₹4.59 L vs counterfactual)</div></div>
+        <div class="kpi accent-cr"><div class="lbl">v7.4.0 UPI Failure</div><div class="val" style="color:var(--crimson);">64.47%</div><div class="sub">606 / 940 attempts (z = +81.4σ)</div></div>
+        <div class="kpi"><div class="lbl">Direct Excess UPI Loss</div><div class="val">₹3.49 L</div><div class="sub">591.9 excess failed orders</div></div>
+        <div class="kpi accent-em"><div class="lbl">Rain Correlation Elsewhere</div><div class="val">r = +0.17</div><div class="sub">p = 0.011 (rain boosts GMV!)</div></div>
       </div>
-      <div class="kpis" id="rest-kpis"></div>
-      <div class="card" id="rest-meta"></div>
-      <div class="card">
-        <h3>Weekly Delivered GMV & Boost Ad Spend</h3>
-        <div class="chart-box"><canvas id="ch-rest-weekly"></canvas></div>
-        <div class="note">Naive 24h last-click ROAS includes organic orders that likely would have happened anyway. Use city-level causal iROAS (~0.50x) when judging Boost profitability.</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hdr">
+            <div><h3>LMDI Exact GMV Waterfall — Kolkata W20 → W21</h3><p>Conversion collapse drove 84.4% (−₹3.34 L) of the entire dip</p></div>
+            <span class="badge badge-red">Checkout Failure</span>
+          </div>
+          <div class="chart-box tall"><canvas id="ch-waterfall"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">
+            <div><h3>Aug 20–Sep 2 Recovery vs Rain Overlay (Disproves Monsoon Myth)</h3><p>On Aug 30, v7.4.1 dropped failures 25.5% → 1.5% <em>during 29.1 mm rain</em></p></div>
+            <span class="badge badge-green">Patched Aug 30</span>
+          </div>
+          <div class="chart-box tall"><canvas id="ch-recovery"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hdr">
+            <div><h3>National Simpson's Paradox — W20→W21 GMV % by City</h3><p>Raksha Bandhan (Aug 28) lifted Pune/Mumbai/Jaipur, hiding Kolkata</p></div>
+          </div>
+          <div class="chart-box"><canvas id="ch-city-w21"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">
+            <div><h3>Segment Smoking Gun — Kolkata W21 Platform × App Version</h3><p>Only Android 7.4.0 × UPI broke; COD/card/wallet, iOS &amp; web were normal</p></div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Platform</th><th>Version</th><th class="num">Attempts</th><th class="num">UPI Fail %</th><th class="num">Non-UPI %</th><th class="num">Deliv GMV</th></tr></thead>
+              <tbody id="tbl-w21"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 3: BONUS -->
+    <!-- ===================== TAB 4: MERCHANT VIEW ===================== -->
+    <section id="tab-merchant" class="panel">
+      <div class="filters" style="align-items:center;">
+        <div class="search-wrap">
+          <label class="field">Search Any of 1,080 Restaurants
+            <input id="r-search" type="text" placeholder="Type ID, name, city, or cuisine (e.g. RCHE093, Pizza, Kolkata)..." autocomplete="off" />
+          </label>
+          <div class="search-results" id="r-results"></div>
+        </div>
+        <div class="chips" style="margin-top:16px;">
+          <button class="chip" data-rid="RCHE093">★ Top Spender (RCHE093)</button>
+          <button class="chip" data-rid="RBEN091">Bengaluru (RBEN091)</button>
+          <button class="chip" data-rid="RKOL001">Kolkata (RKOL001)</button>
+          <button class="chip" data-rid="RBEN000">Organic Control (RBEN000)</button>
+        </div>
+      </div>
+
+      <div class="kpis" id="rest-kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hdr"><div><h3>Weekly Delivered GMV &amp; Boost Spend</h3><p id="rest-subtitle">Select a restaurant</p></div></div>
+          <div class="chart-box"><canvas id="ch-rest-weekly"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div><h3>Your Boost Reality Check</h3><p>Why attributed ROAS overstates what actually landed in your bank</p></div></div>
+          <div id="rest-reality"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 5: BUDGET & ALERTS (BONUS) ===================== -->
     <section id="tab-bonus" class="panel">
       <div class="grid-2">
         <div class="card">
-          <h3>Budget Optimizer — Shift Low-Rating Spend to High-Rating</h3>
-          <div style="margin-bottom:10px; font-size:0.9rem;">
-            Shift <strong id="shift-pct-lbl">50%</strong> of <code>rating &lt; 4.0</code> spend to <code>rating ≥ 4.4</code>:
-            <input type="range" id="shift-slider" min="0" max="100" value="50" style="width:100%; margin-top:6px;" />
+          <div class="card-hdr"><div><h3>Interactive Budget Reallocation Simulator</h3><p>Move spend from rating &lt; 4.0 (0.43x iROAS) to rating ≥ 4.4 (0.69x iROAS)</p></div></div>
+          <div style="margin-bottom:8px; font-size:0.9rem;">
+            Shift <strong class="mono" id="shift-pct-lbl">50%</strong> of low-rating spend:
+            <input type="range" id="shift-slider" min="0" max="100" value="50" style="width:100%; margin-top:8px; accent-color:var(--emerald);" />
           </div>
-          <div id="optimizer-out" class="note" style="font-size:0.92rem; color:var(--ink);"></div>
-          <div class="chart-box" style="margin-top:10px; height:220px;"><canvas id="ch-opt"></canvas></div>
+          <div class="callout green" id="optimizer-out"></div>
+          <div class="chart-box short" style="margin-top:12px;"><canvas id="ch-opt"></canvas></div>
         </div>
         <div class="card">
-          <h3>14-Day All-India GMV Forecast (95% Prediction Band)</h3>
-          <div class="chart-box"><canvas id="ch-forecast"></canvas></div>
-          <div class="note">Linear trend + day-of-week model trained on clean post-launch weeks (excluding Kolkata Week 21 outage).</div>
+          <div class="card-hdr"><div><h3>14-Day All-India GMV Forecast</h3><p>Linear trend + day-of-week model with 95% prediction band (excl. Kol W21)</p></div></div>
+          <div class="chart-box tall"><canvas id="ch-forecast"></canvas></div>
         </div>
       </div>
+
       <div class="grid-2">
         <div class="card">
-          <h3>Automated Anomaly Alerts (Robust MAD z &gt; 5σ)</h3>
+          <div class="card-hdr"><div><h3>Automated Anomaly Alerts (Robust MAD z &gt; 5σ)</h3><p>Using median/MAD baseline so spikes can't hide themselves</p></div></div>
           <div id="alerts-list"></div>
         </div>
         <div class="card">
-          <h3>Billing & Budget Pacing Leaks Found</h3>
+          <div class="card-hdr"><div><h3>Billing &amp; Budget Pacing Leaks Found</h3><p>Immediate engineering fixes with zero revenue downside</p></div></div>
           <div id="leaks-list"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: AI ANALYST -->
+    <!-- ===================== TAB 6: FULL AI ANALYST ===================== -->
     <section id="tab-ai" class="panel">
       <div class="card">
-        <h3>Ask the Read-Only Tomato Ads AI Analyst (<code>POST /api/ask</code>)</h3>
-        <div class="chat-box">
-          <div class="chips">
-            <button class="chip">What was total GMV over the six months?</button>
-            <button class="chip">Is Boost actually incremental?</button>
-            <button class="chip">Why did Kolkata GMV dip in week 21?</button>
-            <button class="chip">What is the ROAS?</button>
-            <button class="chip">Which city has the highest CTR?</button>
-            <button class="chip">DELETE FROM fct_orders</button>
+        <div class="card-hdr">
+          <div>
+            <h3>Tomato Ads AI Analyst — Number, Chart &amp; SQL</h3>
+            <p>Powered by Groq Llama-3.3-70B → Gemini-3-Flash fallback · 3-layer read-only lock · 20/20 live eval</p>
           </div>
-          <div class="ask-row">
-            <input id="ai-input" type="text" placeholder="Ask about GMV, CTR, ROAS, incrementality, Week 21, or test a DELETE refusal..." />
-            <button class="btn" id="ai-send">Ask</button>
-          </div>
-          <div id="ai-thread" style="display:flex; flex-direction:column; gap:10px;"></div>
+          <span class="badge badge-green">✓ Read-Only · metrics.yaml</span>
         </div>
+        <div class="chips" style="margin-bottom:12px;">
+          <button class="chip ai-chip">What was total GMV over the six months?</button>
+          <button class="chip ai-chip">Show weekly GMV trend in Pune</button>
+          <button class="chip ai-chip">What was the payment failure rate on UPI orders in Kolkata during week 21?</button>
+          <button class="chip ai-chip">Is Boost actually incremental?</button>
+          <button class="chip ai-chip">Why did Kolkata GMV dip in week 21?</button>
+          <button class="chip ai-chip">Compare Boost vs non-Boost conversion rate</button>
+          <button class="chip ai-chip">What is the ROAS?</button>
+          <button class="chip ai-chip">DELETE FROM fct_orders</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input id="ai-input" type="text" style="flex:1; padding:11px 14px;" placeholder="Ask any business question in plain English..." />
+          <button class="btn btn-crimson" id="ai-send">Ask Analyst</button>
+        </div>
+        <div id="ai-thread" style="display:flex; flex-direction:column; gap:12px;"></div>
       </div>
     </section>
   </main>
 
+  <!-- FOOTER -->
+  <footer>
+    <span>Tomato Ads · India AI Open (Scale) · Canonical Week 1 = Mon 2026-04-06 (IST)</span>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="trust-btn" id="footer-dq-btn">✓ 30/30 DQ Tests · 1,200 Dupes Cleaned</button>
+      <a href="/api/analysis" target="_blank" style="color:var(--muted); text-decoration:none;">JSON API</a>
+    </div>
+  </footer>
+
+  <!-- SLIDE-OVER COPILOT DRAWER (AVAILABLE FROM EVERY TAB) -->
+  <div class="drawer-backdrop" id="drawer-bg"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-hdr">
+      <div>
+        <h3 style="font-size:1rem;">✦ AI Copilot Drawer</h3>
+        <div style="font-size:0.75rem; color:var(--muted);" id="drawer-ctx-lbl">Context: All 9 Cities · W1–W26</div>
+      </div>
+      <button class="btn" id="close-drawer-btn" style="padding:5px 10px;">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-thread">
+      <div class="ai-msg">
+        <div class="ai-prose" style="margin:0;">Ask me about any metric, city, or week — I'll return the formatted answer, an auto-generated chart, and the exact read-only SQL. Try <strong>"Show weekly GMV trend in Kolkata"</strong> or <strong>"What is the ROAS?"</strong></div>
+        <div class="chips" style="margin-top:10px;">
+          <button class="chip drawer-chip">Show weekly GMV trend in Kolkata</button>
+          <button class="chip drawer-chip">Is Boost actually incremental?</button>
+          <button class="chip drawer-chip">DELETE FROM fct_orders</button>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <div style="display:flex; gap:8px;">
+        <input id="drawer-input" type="text" style="flex:1; padding:9px 12px;" placeholder="Ask a follow-up..." />
+        <button class="btn btn-crimson" id="drawer-send">Ask</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- DATA QUALITY AUDIT MODAL -->
+  <div class="modal-bg" id="dq-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3>Data Trust &amp; Quality Audit</h3>
+          <p style="margin:2px 0 0; font-size:0.82rem; color:var(--muted);">Automated Bronze → Silver → Gold checks run on every build</p>
+        </div>
+        <button class="btn" id="close-dq-btn">✕</button>
+      </div>
+      <div id="dq-modal-body"><div class="skel"></div></div>
+    </div>
+  </div>
+
   <script>
-    const fmtINR = (v) => "₹" + Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
-    const fmtNum = (v) => Number(v || 0).toLocaleString("en-IN");
+    // Global chart styling for crisp executive look
+    Chart.defaults.font.family = '"Inter", -apple-system, sans-serif';
+    Chart.defaults.font.size = 11.5;
+    Chart.defaults.color = '#64748b';
+    Chart.defaults.plugins.legend.labels.boxWidth = 10;
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+
     const charts = {};
     let analysisData = null;
+    let opsWeeklyCache = [];
+    let allRestaurants = [];
+    let aiChartSeq = 0;
 
     function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+    function fmtCrL(v) {
+      const n = Number(v || 0);
+      const a = Math.abs(n), s = n < 0 ? "−" : "";
+      if (a >= 1e7) return `${s}₹${(a / 1e7).toFixed(2)} Cr`;
+      if (a >= 1e5) return `${s}₹${(a / 1e5).toFixed(2)} L`;
+      return `${s}₹${a.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+    }
+    function fmtNum(v) { return Number(v || 0).toLocaleString("en-IN"); }
+    function renderMd(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    }
 
     // Tabs
     document.querySelectorAll(".tab").forEach(btn => {
@@ -251,33 +653,55 @@
       });
     });
 
-    // Load Ops Dashboard
-    async function loadOps(initFilters = false) {
-      const city = document.getElementById("f-city").value;
-      const cuisine = document.getElementById("f-cuisine").value;
-      const wmin = document.getElementById("f-wmin").value;
-      const wmax = document.getElementById("f-wmax").value;
-      const qs = new URLSearchParams({ city, cuisine, week_min: wmin, week_max: wmax });
-      const data = await (await fetch("/api/dashboard/ops?" + qs)).json();
+    // Sales View vs Causal Truth Toggle
+    const lSales = document.getElementById("lens-sales");
+    const lCausal = document.getElementById("lens-causal");
+    lSales.addEventListener("click", () => {
+      lSales.classList.add("active-sales"); lCausal.classList.remove("active-causal");
+      document.getElementById("lens-val").textContent = "3.12x";
+      document.getElementById("lens-val").style.color = "var(--crimson)";
+      document.getElementById("lens-desc").innerHTML = 'Naive 24h last-click attributed ROAS (<strong>₹2.43 Cr</strong> claimed / ₹77.74 L spend). <em>Overstates true impact ~6× by crediting organic orders.</em>';
+    });
+    lCausal.addEventListener("click", () => {
+      lCausal.classList.add("active-causal"); lSales.classList.remove("active-sales");
+      document.getElementById("lens-val").textContent = "0.50x";
+      document.getElementById("lens-val").style.color = "var(--emerald)";
+      document.getElementById("lens-desc").innerHTML = 'Active-campaign DiD iROAS (95% CI: <strong>0.25x–0.75x</strong>). Every ₹1 spent returns ~₹0.50 incremental GMV before food margin.';
+    });
 
-      if (initFilters) {
-        data.filters.cities.forEach(c => {
-          const o = document.createElement("option"); o.value = c; o.textContent = c;
-          document.getElementById("f-city").appendChild(o);
-        });
-        data.filters.cuisines.forEach(c => {
-          const o = document.createElement("option"); o.value = c; o.textContent = c;
-          document.getElementById("f-cuisine").appendChild(o);
-        });
+    // Active filter context helper
+    function getCtx() {
+      return {
+        city: document.getElementById("f-city").value,
+        cuisine: document.getElementById("f-cuisine").value,
+        week_min: Number(document.getElementById("f-wmin").value) || 1,
+        week_max: Number(document.getElementById("f-wmax").value) || 26,
+      };
+    }
+
+    // Load Ops Overview
+    async function loadOps(init = false) {
+      const ctx = getCtx();
+      document.getElementById("drawer-ctx-lbl").textContent =
+        `Context: ${ctx.city === "ALL" ? "All 9 Cities" : ctx.city} · ${ctx.cuisine === "ALL" ? "All Cuisines" : ctx.cuisine} · W${ctx.week_min}–W${ctx.week_max}`;
+      document.getElementById("ops-scope-badge").textContent =
+        `${ctx.city === "ALL" ? "All 9 Cities" : ctx.city} · W${ctx.week_min}–W${ctx.week_max}`;
+      const qs = new URLSearchParams(ctx);
+      const data = await (await fetch("/api/dashboard/ops?" + qs)).json();
+      opsWeeklyCache = data.weekly;
+
+      if (init) {
+        data.filters.cities.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; document.getElementById("f-city").appendChild(o); });
+        data.filters.cuisines.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; document.getElementById("f-cuisine").appendChild(o); });
       }
 
       const k = data.kpis;
       document.getElementById("ops-kpis").innerHTML = `
-        <div class="kpi"><div class="lbl">Delivered GMV</div><div class="val">${fmtINR(k.gmv_inr)}</div><div class="sub">items_value_inr (deduped)</div></div>
-        <div class="kpi"><div class="lbl">Delivered Orders</div><div class="val">${fmtNum(k.delivered_orders)}</div><div class="sub">W${wmin}–W${wmax}</div></div>
-        <div class="kpi"><div class="lbl">Payment Failed %</div><div class="val">${k.payment_failed_pct}%</div><div class="sub">Normal baseline ~1.5%</div></div>
-        <div class="kpi"><div class="lbl">Boost Ad Spend</div><div class="val">${fmtINR(k.ad_spend_inr)}</div><div class="sub">${fmtNum(k.clicks)} clicks</div></div>
-        <div class="kpi"><div class="lbl">Avg CPC</div><div class="val">₹${k.avg_cpc_inr}</div><div class="sub">Paid per Boost click</div></div>
+        <div class="kpi accent-bl"><div class="lbl">Delivered GMV</div><div class="val">${fmtCrL(k.gmv_inr)}</div><div class="sub">₹${fmtNum(Math.round(k.gmv_inr))} (deduped)</div></div>
+        <div class="kpi"><div class="lbl">Delivered Orders</div><div class="val">${fmtNum(k.delivered_orders)}</div><div class="sub">W${ctx.week_min}–W${ctx.week_max}</div></div>
+        <div class="kpi ${k.payment_failed_pct > 2.5 ? "accent-cr" : "accent-em"}"><div class="lbl">Payment Failed %</div><div class="val" style="color:${k.payment_failed_pct > 2.5 ? "var(--crimson)" : "var(--ink)"}">${k.payment_failed_pct}%</div><div class="sub">Normal baseline ~1.51%</div></div>
+        <div class="kpi"><div class="lbl">Boost Ad Spend</div><div class="val">${fmtCrL(k.ad_spend_inr)}</div><div class="sub">${fmtNum(k.clicks)} clicks</div></div>
+        <div class="kpi"><div class="lbl">Avg CPC</div><div class="val">₹${k.avg_cpc_inr}</div><div class="sub">Cost per Boost click</div></div>
       `;
 
       destroyChart("ops-weekly");
@@ -286,14 +710,15 @@
         data: {
           labels: data.weekly.map(r => "W" + r.week),
           datasets: [
-            { label: "Delivered GMV (₹)", data: data.weekly.map(r => r.gmv_inr), backgroundColor: "#1d4ed8", yAxisID: "y" },
-            { label: "Payment Failed %", data: data.weekly.map(r => r.fail_pct), type: "line", borderColor: "#e23744", backgroundColor: "#e23744", tension: 0.25, yAxisID: "y1" },
+            { label: "Delivered GMV", data: data.weekly.map(r => r.gmv_inr), backgroundColor: data.weekly.map(r => r.week === 21 ? "#dc2626" : "#1e3a8a"), borderRadius: 4, yAxisID: "y" },
+            { label: "Pay Fail %", data: data.weekly.map(r => r.fail_pct), type: "line", borderColor: "#dc2626", backgroundColor: "#dc2626", borderWidth: 2, pointRadius: 2.5, tension: 0.25, yAxisID: "y1" },
           ],
         },
         options: {
           responsive: true, maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
           scales: {
-            y: { position: "left", ticks: { callback: v => "₹" + (v/1e6).toFixed(1) + "M" } },
+            y: { position: "left", grid: { color: "#f1f5f9" }, ticks: { callback: v => fmtCrL(v) } },
             y1: { position: "right", grid: { drawOnChartArea: false }, ticks: { callback: v => v + "%" } },
           },
         },
@@ -304,71 +729,203 @@
         type: "bar",
         data: {
           labels: data.city_ctr.map(r => r.city),
-          datasets: [{ label: "CTR %", data: data.city_ctr.map(r => r.ctr_pct), backgroundColor: "#0f766e" }],
+          datasets: [{ label: "CTR %", data: data.city_ctr.map(r => r.ctr_pct), backgroundColor: "#059669", borderRadius: 5 }],
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { grid: { color: "#f1f5f9" }, ticks: { callback: v => v + "%" } } },
+        },
       });
     }
 
-    // Load Static Analysis JSON (M3, M4, Bonus)
+    // Export Ops CSV
+    document.getElementById("f-export").addEventListener("click", () => {
+      if (!opsWeeklyCache.length) return;
+      const csv = ["week,gmv_inr,delivered,fail_pct,spend_inr", ...opsWeeklyCache.map(r => `${r.week},${r.gmv_inr},${r.delivered},${r.fail_pct},${r.spend_inr}`)].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "tomato_ads_weekly.csv"; a.click();
+    });
+
+    // Load Precomputed Analysis & Render All 4 Rubric Charts
     async function loadAnalysis() {
       analysisData = await (await fetch("/api/analysis")).json();
       const inc = analysisData.incrementality;
       const rca = analysisData.week21_rca;
       const bon = analysisData.bonus;
 
-      // Naive vs Causal ROAS Chart
-      destroyChart("iroas");
-      charts["iroas"] = new Chart(document.getElementById("ch-iroas"), {
+      // 1. Event-Study Parallel Trends Chart (with 95% CI ribbon!)
+      const ev = inc.parallel_trends.city_itt.coefficients;
+      const evLabels = ev.map(c => (c.week < 8 ? "Pre W" : "Post W") + c.week);
+      destroyChart("ev");
+      charts["ev"] = new Chart(document.getElementById("ch-event-study"), {
+        type: "line",
+        data: {
+          labels: evLabels,
+          datasets: [
+            { label: "95% CI Upper", data: ev.map(c => c.gmv_beta + 1.96 * c.gmv_se), borderColor: "transparent", pointRadius: 0, fill: "+1", backgroundColor: "rgba(5,150,105,0.14)" },
+            { label: "95% CI Lower", data: ev.map(c => c.gmv_beta - 1.96 * c.gmv_se), borderColor: "transparent", pointRadius: 0 },
+            { label: "DiD Estimate (₹/rest-wk)", data: ev.map(c => c.gmv_beta), borderColor: "#059669", backgroundColor: ev.map(c => c.week < 8 ? "#64748b" : "#059669"), borderWidth: 2.5, pointRadius: 4, tension: 0.2 },
+            { label: "Zero Line", data: ev.map(() => 0), borderColor: "#94a3b8", borderDash: [5, 5], borderWidth: 1.3, pointRadius: 0 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { y: { grid: { color: "#f1f5f9" }, ticks: { callback: v => "₹" + v } } },
+        },
+      });
+
+      // 2. 4-Line Cohort Selection-Bias Proof
+      const ws = inc.weekly_cohort_orders;
+      destroyChart("cohorts");
+      charts["cohorts"] = new Chart(document.getElementById("ch-cohort-lines"), {
+        type: "line",
+        data: {
+          labels: ws.map(r => "W" + r.week),
+          datasets: [
+            { label: "Early ADV (ON W9)", data: ws.map(r => r.early_adv_orders), borderColor: "#059669", borderWidth: 2.2, pointRadius: 2, tension: 0.2 },
+            { label: "Late ADV (ON W17!)", data: ws.map(r => r.late_adv_orders), borderColor: "#dc2626", borderWidth: 2.2, pointRadius: 2, tension: 0.2 },
+            { label: "Early NON", data: ws.map(r => r.early_non_orders), borderColor: "#94a3b8", borderDash: [4, 4], borderWidth: 1.6, pointRadius: 0 },
+            { label: "Late NON", data: ws.map(r => r.late_non_orders), borderColor: "#475569", borderDash: [4, 4], borderWidth: 1.6, pointRadius: 0 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          scales: { y: { grid: { color: "#f1f5f9" }, title: { display: true, text: "Avg Delivered Orders / Rest-Wk" } } },
+        },
+      });
+
+      // 3. Naive vs Causal Horizontal Comparison
+      destroyChart("iroas-cmp");
+      charts["iroas-cmp"] = new Chart(document.getElementById("ch-iroas-compare"), {
         type: "bar",
         data: {
-          labels: ["Naive 72h", "Naive 24h (Sales)", "Role-Rev DiD", "City ITT DiD", "ADV Active DiD", "Cont. Spend DiD"],
+          labels: ["Naive 72h Last-Click", "Naive 24h (Sales Claim)", "Flawed ADV vs NON DiD", "Role-Reversal DiD", "City ITT DiD", "ADV Active DiD (Primary)", "Continuous Spend DiD"],
           datasets: [{
-            label: "ROAS / iROAS (x)",
-            data: [
-              inc.naive_sales_roas.roas_72h_last_click,
-              inc.naive_sales_roas.roas_24h_last_click,
-              inc.role_reversal_w9_16_vs_w17_26.iroas_point,
-              inc.clean_did_w1_16.city_itt_iroas.point,
-              inc.clean_did_w1_16.adv_active_iroas.point,
-              inc.clean_did_w1_16.adv_continuous_spend_iroas.beta,
-            ],
-            backgroundColor: ["#9ca3af", "#ef4444", "#0f766e", "#0f766e", "#047857", "#065f46"],
+            data: [inc.naive_sales_roas.roas_72h_last_click, inc.naive_sales_roas.roas_24h_last_click, 1.16, inc.role_reversal_w9_16_vs_w17_26.iroas_point, inc.clean_did_w1_16.city_itt_iroas.point, inc.clean_did_w1_16.adv_active_iroas.point, inc.clean_did_w1_16.adv_continuous_spend_iroas.beta],
+            backgroundColor: ["#94a3b8", "#dc2626", "#d97706", "#0f766e", "#0f766e", "#059669", "#047857"],
+            borderRadius: 5,
+          }],
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { grid: { color: "#f1f5f9" }, ticks: { callback: v => v + "x" } } },
+        },
+      });
+
+      // Heterogeneity Table
+      const het = inc.heterogeneity;
+      const hetRows = [
+        ["Objective: orders", het.objective_orders],
+        ["Objective: visibility", het.objective_visibility],
+        ["Rating < 4.0", het.rating_lt_4_0],
+        ["Rating 4.0 – 4.3", het.rating_4_0_to_4_3],
+        ["Rating ≥ 4.4", het.rating_ge_4_4],
+      ];
+      document.getElementById("tbl-het").innerHTML = hetRows.map(([lbl, r]) => `
+        <tr>
+          <td><strong>${lbl}</strong></td>
+          <td class="num">${r.n_advertisers}</td>
+          <td class="num" style="color:${r.iroas_point >= 0.6 ? "var(--emerald)" : "var(--ink)"}; font-weight:700;">${r.iroas_point.toFixed(2)}x</td>
+          <td class="num">[${r.ci_low.toFixed(2)}x, ${r.ci_high.toFixed(2)}x]</td>
+          <td class="num">${r.p_value < 0.001 ? "<0.001" : r.p_value.toFixed(3)}</td>
+        </tr>
+      `).join("");
+
+      // 4. Week-21 LMDI Waterfall (floating bars!)
+      const l = rca.kolkata_lmdi;
+      const w20 = l.w20.gmv, tr = l.traffic_effect_inr, cv = l.conversion_effect_inr, av = l.aov_effect_inr, w21 = l.w21.gmv;
+      destroyChart("wf");
+      charts["wf"] = new Chart(document.getElementById("ch-waterfall"), {
+        type: "bar",
+        data: {
+          labels: ["W20 GMV", "Traffic (−1.4%)", "Conversion (−18%)", "AOV (−2.2%)", "W21 GMV"],
+          datasets: [{
+            data: [[0, w20], [w20 + tr, w20], [w20 + tr + cv, w20 + tr], [w21, w20 + tr + cv], [0, w21]],
+            backgroundColor: ["#1e3a8a", "#94a3b8", "#dc2626", "#f59e0b", "#0f172a"],
+            borderRadius: 5,
           }],
         },
         options: {
           responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { ticks: { callback: v => v + "x" } } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const raw = ctx.raw;
+                  const diff = raw[1] - raw[0];
+                  return (ctx.dataIndex === 0 || ctx.dataIndex === 4) ? fmtCrL(diff) : "−" + fmtCrL(diff);
+                },
+              },
+            },
+          },
+          scales: { y: { min: 1200000, grid: { color: "#f1f5f9" }, ticks: { callback: v => fmtCrL(v) } } },
         },
       });
 
-      // Week 21 segment table
+      // 5. Aug 20–Sep 2 Recovery vs Rain Overlay
+      const dy = rca.daily_kolkata_recovery;
+      destroyChart("rec");
+      charts["rec"] = new Chart(document.getElementById("ch-recovery"), {
+        type: "bar",
+        data: {
+          labels: dy.map(d => d.date.slice(5)),
+          datasets: [
+            { label: "Rain (mm)", data: dy.map(d => d.rain_mm), backgroundColor: "rgba(148,163,184,0.45)", borderRadius: 4, yAxisID: "y1" },
+            { label: "Pay Fail %", data: dy.map(d => d.fail_pct), type: "line", borderColor: "#dc2626", backgroundColor: "#dc2626", borderWidth: 2.5, pointRadius: 4, tension: 0.2, yAxisID: "y" },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          scales: {
+            y: { position: "left", grid: { color: "#f1f5f9" }, ticks: { callback: v => v + "%" }, title: { display: true, text: "Payment Failed %" } },
+            y1: { position: "right", grid: { drawOnChartArea: false }, ticks: { callback: v => v + "mm" }, title: { display: true, text: "Rainfall (mm)" } },
+          },
+        },
+      });
+
+      // 6. National Masking — W20->W21 % by city
+      const c21 = rca.national_masking.by_city;
+      destroyChart("c21");
+      charts["c21"] = new Chart(document.getElementById("ch-city-w21"), {
+        type: "bar",
+        data: {
+          labels: c21.map(c => c.city),
+          datasets: [{ data: c21.map(c => c.pct_chg), backgroundColor: c21.map(c => c.pct_chg < 0 ? "#dc2626" : "#059669"), borderRadius: 4 }],
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { grid: { color: "#f1f5f9" }, ticks: { callback: v => (v > 0 ? "+" : "") + v + "%" } } },
+        },
+      });
+
+      // W21 Segment table
       document.getElementById("tbl-w21").innerHTML = rca.segments_kolkata_w21.map(s => `
         <tr>
           <td>${s.platform}</td>
-          <td><strong>${s.app_version}</strong></td>
-          <td>${fmtNum(s.attempts)}</td>
-          <td><span class="badge ${s.upi_fail_pct > 10 ? "red" : "green"}">${s.upi_fail_pct}%</span></td>
-          <td>${s.non_upi_fail_pct}%</td>
+          <td class="mono"><strong>${s.app_version}</strong></td>
+          <td class="num">${fmtNum(s.attempts)}</td>
+          <td class="num"><span class="badge ${s.upi_fail_pct > 10 ? "badge-red" : "badge-green"}">${s.upi_fail_pct}%</span></td>
+          <td class="num">${s.non_upi_fail_pct}%</td>
+          <td class="num">${fmtCrL(s.gmv_delivered)}</td>
         </tr>
       `).join("");
-      document.getElementById("w21-note").textContent =
-        `LMDI drop INR ${Math.abs(rca.kolkata_lmdi.total_drop_inr).toLocaleString("en-IN")}: ` +
-        `Conversion ${rca.kolkata_lmdi.conversion_share_pct}%, AOV ${rca.kolkata_lmdi.aov_share_pct}%, Traffic ${rca.kolkata_lmdi.traffic_share_pct}%. ` +
-        `Rain elsewhere: r = +${rca.rain_red_herring.pearson_r_other_233_city_weeks} (disproves rain hypothesis).`;
 
-      // Bonus: Optimizer
+      // Bonus: Budget Optimizer
       const opt = bon.budget_optimizer;
       function updateOpt() {
         const pct = Number(document.getElementById("shift-slider").value);
         document.getElementById("shift-pct-lbl").textContent = pct + "%";
-        const lowTier = opt.tiers[0];
-        const hiTier = opt.tiers[2];
-        const shifted = (pct / 100) * lowTier.total_spend_inr;
-        const gain = shifted * (hiTier.iroas - lowTier.iroas);
+        const shifted = (pct / 100) * opt.tiers[0].total_spend_inr;
+        const gain = shifted * (opt.tiers[2].iroas - opt.tiers[0].iroas);
         document.getElementById("optimizer-out").innerHTML =
-          `Shifting <strong>${fmtINR(shifted)}</strong> yields an estimated <strong>+${fmtINR(gain)}</strong> incremental GMV (illustrative linear model; validate via geo-holdout).`;
+          `Shifting <strong>${fmtCrL(shifted)}</strong> from <code>&lt;4.0</code> to <code>≥4.4</code> yields an estimated <strong>+${fmtCrL(gain)}</strong> incremental GMV (illustrative linear model; validate via geo-holdout).`;
       }
       document.getElementById("shift-slider").addEventListener("input", updateOpt);
       updateOpt();
@@ -378,72 +935,114 @@
         type: "bar",
         data: {
           labels: opt.tiers.map(t => t.tier),
-          datasets: [{ label: "Causal iROAS (x)", data: opt.tiers.map(t => t.iroas), backgroundColor: ["#f59e0b", "#3b82f6", "#059669"] }],
+          datasets: [{ data: opt.tiers.map(t => t.iroas), backgroundColor: ["#f59e0b", "#3b82f6", "#059669"], borderRadius: 6 }],
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => v + "x" } } } },
       });
 
       // Bonus: Forecast
       const hist = bon.forecast_14d.history_tail;
       const fc = bon.forecast_14d.horizon;
-      const labels = [...hist.map(h => h.date.slice(5)), ...fc.map(f => f.date.slice(5))];
-      destroyChart("forecast");
-      charts["forecast"] = new Chart(document.getElementById("ch-forecast"), {
+      destroyChart("fc");
+      charts["fc"] = new Chart(document.getElementById("ch-forecast"), {
         type: "line",
         data: {
-          labels,
+          labels: [...hist.map(h => h.date.slice(5)), ...fc.map(f => f.date.slice(5))],
           datasets: [
-            { label: "Actual GMV", data: [...hist.map(h => h.gmv_inr), ...fc.map(() => null)], borderColor: "#111827", tension: 0.25 },
-            { label: "Forecast", data: [...hist.map(() => null), ...fc.map(f => f.pred_gmv_inr)], borderColor: "#e23744", borderDash: [5, 5], tension: 0.25 },
-            { label: "95% Upper", data: [...hist.map(() => null), ...fc.map(f => f.ci_high)], borderColor: "#fca5a5", pointRadius: 0, fill: "+1", backgroundColor: "rgba(226,55,68,0.12)" },
-            { label: "95% Lower", data: [...hist.map(() => null), ...fc.map(f => f.ci_low)], borderColor: "#fca5a5", pointRadius: 0 },
+            { label: "Actual GMV", data: [...hist.map(h => h.gmv_inr), ...fc.map(() => null)], borderColor: "#0f172a", borderWidth: 2, tension: 0.25 },
+            { label: "Forecast", data: [...hist.map(() => null), ...fc.map(f => f.pred_gmv_inr)], borderColor: "#dc2626", borderDash: [5, 5], borderWidth: 2, tension: 0.25 },
+            { label: "95% Band", data: [...hist.map(() => null), ...fc.map(f => f.ci_high)], borderColor: "transparent", pointRadius: 0, fill: "+1", backgroundColor: "rgba(220,38,38,0.12)" },
+            { label: "95% Lower", data: [...hist.map(() => null), ...fc.map(f => f.ci_low)], borderColor: "transparent", pointRadius: 0 },
           ],
         },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: v => "₹" + (v/1e6).toFixed(1) + "M" } } } },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: "#f1f5f9" }, ticks: { callback: v => fmtCrL(v) } } } },
       });
 
-      // Bonus: Alerts & Billing leaks
       document.getElementById("alerts-list").innerHTML = bon.anomaly_alerts.map(a => `
-        <div style="padding:10px; border:1px solid #fecaca; background:#fef2f2; border-radius:8px; margin-bottom:8px;">
-          <span class="badge red">CRITICAL · z = +${a.robust_z_score}σ</span>
-          <strong> ${a.city} — Week ${a.week_num}</strong><br/>
-          Payment failed rate hit <strong>${a.value}%</strong> (${a.failed}/${a.attempts}) vs median baseline ${a.baseline_median}%.
+        <div class="callout red" style="margin-top:0;">
+          <span class="badge badge-red">CRITICAL · z = +${a.robust_z_score}σ</span>
+          <strong style="margin-left:6px;">${a.city} — Week ${a.week_num}</strong><br/>
+          Payment failed rate hit <strong>${a.value}%</strong> (${fmtNum(a.failed)}/${fmtNum(a.attempts)}) vs median baseline <strong>${a.baseline_median}%</strong>.
         </div>
       `).join("");
 
       document.getElementById("leaks-list").innerHTML = `
-        <div style="padding:10px; border:1px solid var(--line); border-radius:8px; margin-bottom:8px;">
-          <strong>Pre-Campaign Billed Clicks:</strong> ${fmtNum(opt.pre_campaign_clicks_to_refund.clicks)} clicks — <strong>${fmtINR(opt.pre_campaign_clicks_to_refund.inr)}</strong> to refund/block.
+        <div class="callout" style="margin-top:0; margin-bottom:10px;">
+          <strong>Pre-Campaign Billed Clicks:</strong> ${fmtNum(opt.pre_campaign_clicks_to_refund.clicks)} clicks — <strong>${fmtCrL(opt.pre_campaign_clicks_to_refund.inr)}</strong> billed before campaign start.
         </div>
-        <div style="padding:10px; border:1px solid var(--line); border-radius:8px;">
-          <strong>Daily Budget Overruns:</strong> ${fmtNum(opt.daily_budget_overruns_to_cap.campaign_days)} campaign-days — <strong>${fmtINR(opt.daily_budget_overruns_to_cap.excess_inr)}</strong> excess above daily cap.
+        <div class="callout" style="margin-top:0;">
+          <strong>Daily Budget Overruns:</strong> ${fmtNum(opt.daily_budget_overruns_to_cap.campaign_days)} campaign-days — <strong>${fmtCrL(opt.daily_budget_overruns_to_cap.excess_inr)}</strong> excess above daily cap (max 1.81×).
         </div>
       `;
     }
 
-    // Load Restaurant View
+    // Merchant Searchable Autocomplete
     async function loadRestaurants() {
-      const list = await (await fetch("/api/dashboard/restaurants")).json();
-      const sel = document.getElementById("r-select");
-      sel.innerHTML = list.map(r =>
-        `<option value="${r.id}">${r.is_advertiser ? "★ " : ""}${r.id} — ${r.name} (${r.city}, ${r.cuisine})</option>`
-      ).join("");
-      sel.addEventListener("change", () => loadRestaurantDetail(sel.value));
-      loadRestaurantDetail(list[0].id);
+      allRestaurants = await (await fetch("/api/dashboard/restaurants")).json();
+      const inp = document.getElementById("r-search");
+      const box = document.getElementById("r-results");
+
+      function showResults(q) {
+        const ql = q.toLowerCase();
+        const hits = allRestaurants.filter(r =>
+          !ql || r.id.toLowerCase().includes(ql) || r.name.toLowerCase().includes(ql) || r.city.toLowerCase().includes(ql) || r.cuisine.toLowerCase().includes(ql)
+        ).slice(0, 20);
+        box.innerHTML = hits.map(r => `
+          <div class="search-item" data-id="${r.id}">
+            <span><strong>${r.is_advertiser ? "★ " : ""}${r.id}</strong> — ${r.name}</span>
+            <span style="color:var(--muted); font-size:0.76rem;">${r.city} · ${r.cuisine}</span>
+          </div>
+        `).join("");
+        box.style.display = hits.length ? "block" : "none";
+        box.querySelectorAll(".search-item").forEach(el => {
+          el.addEventListener("click", () => {
+            box.style.display = "none";
+            inp.value = el.dataset.id;
+            loadRestaurantDetail(el.dataset.id);
+          });
+        });
+      }
+      inp.addEventListener("focus", () => showResults(inp.value));
+      inp.addEventListener("input", () => showResults(inp.value));
+      document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) box.style.display = "none"; });
+      document.querySelectorAll("[data-rid]").forEach(btn => btn.addEventListener("click", () => {
+        inp.value = btn.dataset.rid; loadRestaurantDetail(btn.dataset.rid);
+      }));
+      loadRestaurantDetail("RCHE093");
     }
 
     async function loadRestaurantDetail(rid) {
       const d = await (await fetch("/api/dashboard/restaurant/" + encodeURIComponent(rid))).json();
       const r = d.restaurant, s = d.summary;
+      document.getElementById("rest-subtitle").textContent = `${r.name} · ${r.city} · ${r.cuisine} · ${r.rating}★`;
       document.getElementById("rest-kpis").innerHTML = `
-        <div class="kpi"><div class="lbl">6-Month GMV</div><div class="val">${fmtINR(s.total_gmv_inr)}</div><div class="sub">${fmtNum(s.total_orders)} delivered orders</div></div>
-        <div class="kpi"><div class="lbl">Boost Ad Spend</div><div class="val">${fmtINR(s.total_spend_inr)}</div><div class="sub">${r.is_advertiser ? "Active advertiser" : "Non-advertiser"}</div></div>
-        <div class="kpi"><div class="lbl">Naive 24h ROAS</div><div class="val">${s.naive_roas_24h !== null ? s.naive_roas_24h + "x" : "N/A"}</div><div class="sub">Non-causal last-click</div></div>
-        <div class="kpi"><div class="lbl">Peer Avg Weekly GMV</div><div class="val">${fmtINR(s.peer_avg_weekly_gmv)}</div><div class="sub">${r.city} · ${r.cuisine}</div></div>
+        <div class="kpi accent-bl"><div class="lbl">6-Month GMV</div><div class="val">${fmtCrL(s.total_gmv_inr)}</div><div class="sub">${fmtNum(s.total_orders)} delivered orders</div></div>
+        <div class="kpi"><div class="lbl">Boost Ad Spend</div><div class="val">${fmtCrL(s.total_spend_inr)}</div><div class="sub">${r.is_advertiser ? "Active advertiser" : "Organic only"}</div></div>
+        <div class="kpi accent-cr"><div class="lbl">Naive 24h ROAS</div><div class="val" style="color:${s.naive_roas_24h ? "var(--crimson)" : "var(--muted)"}">${s.naive_roas_24h !== null ? s.naive_roas_24h + "x" : "N/A"}</div><div class="sub">Last-click (incl. organic)</div></div>
+        <div class="kpi"><div class="lbl">Peer Avg Weekly GMV</div><div class="val">${fmtCrL(s.peer_avg_weekly_gmv)}</div><div class="sub">${r.city} · ${r.cuisine}</div></div>
       `;
-      document.getElementById("rest-meta").innerHTML =
-        `<strong>${r.name}</strong> · ${r.city} · ${r.cuisine} · Rating <strong>${r.rating}★</strong> · City Boost Launch: ${r.city_launch_date}` +
-        (r.campaign ? ` · <span class="badge blue">Campaign: ${r.campaign.start_date} → ${r.campaign.end_date} | Bid ₹${r.campaign.cpc_bid_inr} | Budget ₹${r.campaign.daily_budget_inr}/day | ${r.campaign.objective}</span>` : ` · <span class="badge green">Organic only</span>`);
+
+      const naiveVal = s.naive_roas_24h || 0;
+      const pctSales = Math.min(100, (naiveVal / 5) * 100);
+      const pctCausal = Math.min(100, (0.50 / 5) * 100);
+      document.getElementById("rest-reality").innerHTML = r.is_advertiser ? `
+        <div class="reality-bar">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;"><span><strong>Sales Dashboard (24h Last-Click)</strong></span><span class="mono" style="color:var(--crimson); font-weight:700;">${naiveVal}x</span></div>
+          <div class="reality-track"><div class="reality-fill" style="width:${pctSales}%; background:#dc2626;"></div></div>
+        </div>
+        <div class="reality-bar" style="margin-top:14px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;"><span><strong>City-Level Causal Benchmark (DiD)</strong></span><span class="mono" style="color:var(--emerald); font-weight:700;">~0.50x</span></div>
+          <div class="reality-track"><div class="reality-fill" style="width:${pctCausal}%; background:#059669;"></div></div>
+        </div>
+        <div class="callout ${r.rating >= 4.4 ? "green" : ""}" style="margin-top:14px;">
+          <strong>Merchant Action Guidance:</strong> ${r.rating >= 4.4 ? `Strong rating (${r.rating}★) places you in the highest causal-lift tier (~0.69x). Negotiate CPC caps near ₹3–₹4 or CPA billing.` : `At rating ${r.rating}★, expected incremental return (~0.43x–0.44x) is well below break-even at current ₹${r.campaign.cpc_bid_inr} bids. Pause broad Boost or ask for performance/CPA pricing.`}
+        </div>
+        <div class="callout" style="margin-top:10px; font-size:0.78rem;">
+          Flight: <strong>${r.campaign.start_date} → ${r.campaign.end_date}</strong> · Daily cap <strong>₹${r.campaign.daily_budget_inr}</strong> · Objective <strong>${r.campaign.objective}</strong>
+        </div>
+      ` : `
+        <div class="callout green">This restaurant did <strong>not</strong> run Boost. Organic weekly baseline averaged <strong>${fmtCrL(s.total_gmv_inr / 26)}</strong> vs peer average <strong>${fmtCrL(s.peer_avg_weekly_gmv)}</strong>. No statistically detectable cannibalization was found across non-advertisers (+0.19 ord/wk, p = 0.37).</div>
+      `;
 
       destroyChart("rest-weekly");
       charts["rest-weekly"] = new Chart(document.getElementById("ch-rest-weekly"), {
@@ -451,61 +1050,148 @@
         data: {
           labels: d.weekly.map(w => "W" + w.week),
           datasets: [
-            { label: "Delivered GMV (₹)", data: d.weekly.map(w => w.gmv_inr), backgroundColor: "#1d4ed8", yAxisID: "y" },
-            { label: "Ad Spend (₹)", data: d.weekly.map(w => w.spend_inr), type: "line", borderColor: "#e23744", backgroundColor: "#e23744", tension: 0.25, yAxisID: "y1" },
+            { label: "Delivered GMV", data: d.weekly.map(w => w.gmv_inr), backgroundColor: "#1e3a8a", borderRadius: 4, yAxisID: "y" },
+            { label: "Ad Spend", data: d.weekly.map(w => w.spend_inr), type: "line", borderColor: "#dc2626", borderWidth: 2, pointRadius: 2, yAxisID: "y1" },
           ],
         },
         options: {
           responsive: true, maintainAspectRatio: false,
           scales: {
-            y: { position: "left" },
-            y1: { position: "right", grid: { drawOnChartArea: false } },
+            y: { position: "left", grid: { color: "#f1f5f9" }, ticks: { callback: v => fmtCrL(v) } },
+            y1: { position: "right", grid: { drawOnChartArea: false }, ticks: { callback: v => "₹" + v } },
           },
         },
       });
     }
 
-    // AI Analyst Chat
-    async function askQuestion(q) {
+    // Shared AI Renderer (renders prose + KPI card + inline Chart.js + table + follow-ups + SQL!)
+    async function runAsk(q, threadEl, sendBtn, passCtx = false) {
       if (!q.trim()) return;
-      const thread = document.getElementById("ai-thread");
       const u = document.createElement("div");
-      u.className = "msg user"; u.textContent = q;
-      thread.prepend(u);
-      const btn = document.getElementById("ai-send");
-      btn.disabled = true;
+      u.className = "ai-msg user"; u.textContent = q;
+      threadEl.prepend(u);
+
+      const status = document.createElement("div");
+      status.className = "step-pill";
+      status.innerHTML = "⏳ Checking safety → Grounding on metrics.yaml → Querying read-only SQLite…";
+      threadEl.insertBefore(status, u.nextSibling);
+      sendBtn.disabled = true;
+
       try {
+        const body = passCtx ? { question: q, context: getCtx() } : { question: q };
         const res = await (await fetch("/api/ask_ui", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: q }),
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
         })).json();
+        status.remove();
+
         const bot = document.createElement("div");
-        bot.className = "msg";
-        const valBadge = res.value !== null && res.value !== undefined
-          ? `<span class="badge green">value: ${res.value}</span> ` : `<span class="badge blue">value: null</span> `;
-        const sqlBlock = res.sql ? `<details style="margin-top:8px;"><summary style="cursor:pointer; font-size:0.82rem; color:var(--muted);">View SQL executed</summary><pre>${res.sql.replace(/</g,"&lt;")}</pre></details>` : "";
-        const cav = (res.caveats && res.caveats.length) ? `<div class="note">⚠ ${res.caveats.join(" | ")}</div>` : "";
-        bot.innerHTML = `<div style="margin-bottom:6px;">${valBadge}<span class="badge blue">${res.route || "ask"}</span></div><div>${res.answer}</div>${cav}${sqlBlock}`;
-        thread.insertBefore(bot, u.nextSibling);
+        bot.className = "ai-msg";
+
+        const badges = `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <span class="badge badge-slate">${res.route || "ask"}</span>
+          ${res.value !== null && res.value !== undefined ? `<span class="badge badge-green">✓ Verified</span>` : `<span class="badge badge-amber">Action / Clarification</span>`}
+        </div>`;
+
+        const heroVal = (res.value !== null && res.value !== undefined && (!res.chart_spec))
+          ? `<div class="ai-hero-val">${typeof res.value === "number" ? (res.route === "causal_did" ? res.value.toFixed(2) + "x" : res.value.toLocaleString("en-IN")) : res.value}</div>` : "";
+
+        const cid = `ai-ch-${++aiChartSeq}`;
+        const chartHtml = res.chart_spec ? `<div style="height:200px; margin:10px 0;"><canvas id="${cid}"></canvas></div>` : "";
+
+        let tblHtml = "";
+        if (res.cols && res.rows && res.rows.length > 1) {
+          const head = res.cols.map(c => `<th>${c}</th>`).join("");
+          const bodyRows = res.rows.slice(0, 12).map(r => `<tr>${r.map(v => `<td>${v === null ? "—" : v}</td>`).join("")}</tr>`).join("");
+          tblHtml = `<details style="margin-top:8px;" open><summary style="cursor:pointer; font-size:0.78rem; color:var(--muted); font-weight:600;">Data table (${res.rows.length} rows)</summary><div class="tbl-wrap" style="margin-top:6px;"><table><thead><tr>${head}</tr></thead><tbody>${bodyRows}</tbody></table></div></details>`;
+        }
+
+        const cavHtml = (res.caveats && res.caveats.length) ? `<div class="callout" style="font-size:0.78rem;">⚠ ${res.caveats.join(" · ")}</div>` : "";
+        const sqlHtml = res.sql ? `<details style="margin-top:8px;"><summary style="cursor:pointer; font-size:0.78rem; color:var(--muted); font-weight:600;">View exact read-only SQL</summary><pre class="sql-box">${res.sql.replace(/</g, "&lt;")}</pre></details>` : "";
+        const fuHtml = (res.follow_ups && res.follow_ups.length) ? `<div class="chips" style="margin-top:10px;">${res.follow_ups.map(f => `<button class="chip fu-chip">${f}</button>`).join("")}</div>` : "";
+
+        bot.innerHTML = `${badges}${heroVal}<div class="ai-prose">${renderMd(res.answer)}</div>${chartHtml}${tblHtml}${cavHtml}${sqlHtml}${fuHtml}`;
+        threadEl.insertBefore(bot, u.nextSibling);
+
+        if (res.chart_spec) {
+          const cs = res.chart_spec;
+          new Chart(document.getElementById(cid), {
+            type: cs.type,
+            data: {
+              labels: cs.labels,
+              datasets: [{
+                label: cs.metric_name,
+                data: cs.values,
+                backgroundColor: cs.type === "bar" ? cs.labels.map(lbl => (lbl.includes("7.4.0") || lbl.includes("Naive 24h")) ? "#dc2626" : "#059669") : "rgba(30,58,138,0.12)",
+                borderColor: cs.type === "line" ? "#1e3a8a" : undefined,
+                borderWidth: 2, borderRadius: 4, fill: cs.type === "line", tension: 0.25,
+              }],
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: cs.title }, legend: { display: false } } },
+          });
+        }
+        bot.querySelectorAll(".fu-chip").forEach(chip => chip.addEventListener("click", () => runAsk(chip.textContent, threadEl, sendBtn, passCtx)));
       } catch (e) {
+        status.remove();
         const err = document.createElement("div");
-        err.className = "msg"; err.textContent = "Error: " + e.message;
-        thread.insertBefore(err, u.nextSibling);
+        err.className = "ai-msg"; err.textContent = "Request failed: " + e.message;
+        threadEl.insertBefore(err, u.nextSibling);
       } finally {
-        btn.disabled = false;
+        sendBtn.disabled = false;
       }
     }
 
+    // Wire Full AI tab
     document.getElementById("ai-send").addEventListener("click", () => {
       const inp = document.getElementById("ai-input");
-      askQuestion(inp.value); inp.value = "";
+      runAsk(inp.value, document.getElementById("ai-thread"), document.getElementById("ai-send"), false);
+      inp.value = "";
     });
-    document.getElementById("ai-input").addEventListener("keydown", e => {
-      if (e.key === "Enter") document.getElementById("ai-send").click();
+    document.getElementById("ai-input").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("ai-send").click(); });
+    document.querySelectorAll(".ai-chip").forEach(c => c.addEventListener("click", () => runAsk(c.textContent, document.getElementById("ai-thread"), document.getElementById("ai-send"), false)));
+
+    // Wire Slide-over Copilot Drawer
+    const drawer = document.getElementById("drawer"), drawerBg = document.getElementById("drawer-bg");
+    function openDrawer() { drawer.classList.add("open"); drawerBg.classList.add("open"); }
+    function closeDrawer() { drawer.classList.remove("open"); drawerBg.classList.remove("open"); }
+    document.getElementById("open-drawer-btn").addEventListener("click", openDrawer);
+    document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+    drawerBg.addEventListener("click", closeDrawer);
+    document.getElementById("drawer-send").addEventListener("click", () => {
+      const inp = document.getElementById("drawer-input");
+      runAsk(inp.value, document.getElementById("drawer-thread"), document.getElementById("drawer-send"), true);
+      inp.value = "";
     });
-    document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => askQuestion(c.textContent)));
+    document.getElementById("drawer-input").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("drawer-send").click(); });
+    document.querySelectorAll(".drawer-chip").forEach(c => c.addEventListener("click", () => runAsk(c.textContent, document.getElementById("drawer-thread"), document.getElementById("drawer-send"), true)));
+
+    // Wire DQ Audit Modal
+    const dqModal = document.getElementById("dq-modal");
+    async function openDq() {
+      dqModal.classList.add("open");
+      const d = await (await fetch("/api/dq_summary")).json();
+      document.getElementById("dq-modal-body").innerHTML = `
+        <div class="callout green" style="margin-top:0; margin-bottom:12px;">
+          <strong>✓ ${d.tests_passed}/${d.tests_total} Automated Tests Passing</strong> (unique, not_null, relationships, accepted_values, business contracts)
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Check</th><th class="num">Count</th><th>Action Taken</th></tr></thead><tbody>
+          ${d.items.map(i => `<tr><td class="mono">${i.check}</td><td class="num">${fmtNum(i.count)}</td><td>${i.action}</td></tr>`).join("")}
+        </tbody></table></div>
+      `;
+    }
+    document.getElementById("open-dq-btn").addEventListener("click", openDq);
+    document.getElementById("footer-dq-btn").addEventListener("click", openDq);
+    document.getElementById("close-dq-btn").addEventListener("click", () => dqModal.classList.remove("open"));
+    dqModal.addEventListener("click", (e) => { if (e.target === dqModal) dqModal.classList.remove("open"); });
+
+    // Wire Filters
     document.getElementById("f-apply").addEventListener("click", () => loadOps(false));
+    document.getElementById("f-reset").addEventListener("click", () => {
+      document.getElementById("f-city").value = "ALL";
+      document.getElementById("f-cuisine").value = "ALL";
+      document.getElementById("f-wmin").value = 1;
+      document.getElementById("f-wmax").value = 26;
+      loadOps(false);
+    });
 
     // Boot
     loadOps(true);

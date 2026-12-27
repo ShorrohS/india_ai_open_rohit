@@ -70,8 +70,9 @@ Rules:
 - Project Week 1 starts Mon 2026-04-06 (Week 21 = 2026-08-24 to 2026-08-30).
 - GMV = SUM(items_value_inr) WHERE status = 'delivered' on fct_orders.
 - For click-to-order conversion rate, query fct_attribution WHERE status = 'delivered' AND lag_hours <= 24 divided by (SELECT COUNT(*) FROM fct_ad_clicks).
+- Do NOT compare Boost click-to-order CVR (~5.25%) directly against session-to-order CVR (~17%) — they have different denominators! To compare Boost vs non-Boost restaurants fairly, use delivered orders or GMV per restaurant-week from mart_restaurant_week.
 - Use NULLIF(denominator, 0) for ratios and ROUND(..., 4) for numeric outputs.
-- Alias percentage/rate outputs with _pct or _rate.
+- Alias percentage/rate outputs with _pct or _rate, rupee outputs with _inr, and ratio outputs with _roas.
 - Always output valid SQLite SELECT or WITH SQL only.
 """
 
@@ -301,16 +302,137 @@ def _pick_headline_value(cols: list[str], rows: list[tuple], question: str = "")
     return row[0]
 
 
+def _fmt_inr_human(v: float) -> str:
+    """Format INR value cleanly for executive prose (Cr / L / exact)."""
+    abs_v = abs(v)
+    sign = "-" if v < 0 else ""
+    if abs_v >= 1e7:
+        return f"{sign}₹{abs_v / 1e7:,.2f} Cr ({sign}₹{abs_v:,.0f})"
+    if abs_v >= 1e5:
+        return f"{sign}₹{abs_v / 1e5:,.2f} L ({sign}₹{abs_v:,.0f})"
+    return f"{sign}₹{abs_v:,.2f}" if abs_v % 1 else f"{sign}₹{abs_v:,.0f}"
+
+
+def _human_col(col: str) -> str:
+    return (
+        col.replace("_inr", "")
+        .replace("_pct", " (%)")
+        .replace("_", " ")
+        .strip()
+        .title()
+        .replace("Gmv", "GMV")
+        .replace("Ctr", "CTR")
+        .replace("Cvr", "CVR")
+        .replace("Aov", "AOV")
+        .replace("Roas", "ROAS")
+        .replace("Cpc", "CPC")
+        .replace("Upi", "UPI")
+    )
+
+
+def _format_cell(col: str, val: Any) -> str:
+    if val is None:
+        return "—"
+    if isinstance(val, (int, float)):
+        cl = col.lower()
+        if any(t in cl for t in ("_inr", "gmv", "spend", "aov", "cpc", "rev", "diff", "change_inr")) and "pct" not in cl and "roas" not in cl and "orders" not in cl:
+            return _fmt_inr_human(float(val))
+        if any(t in cl for t in ("pct", "share", "rate")) and "orders" not in cl:
+            return f"{val:.2f}%"
+        if "roas" in cl:
+            return f"{val:.2f}x"
+        if isinstance(val, float):
+            return f"{val:,.2f}"
+        return f"{val:,}"
+    return str(val)
+
+
 def _format_answer_text(question: str, cols: list[str], rows: list[tuple], value: Any) -> str:
     if not rows:
-        return "The query ran successfully but returned no matching rows."
+        return "The query ran successfully on the clean warehouse, but returned no matching rows."
     if len(rows) == 1:
-        pairs = ", ".join(f"{c}={v}" for c, v in zip(cols, rows[0]))
-        return f"Result: {pairs}."
-    top_preview = "; ".join(
-        "(" + ", ".join(f"{c}={v}" for c, v in zip(cols, r)) + ")" for r in rows[:3]
-    )
-    return f"Headline value: {value}. Top rows: {top_preview}."
+        parts = [f"**{_human_col(c)}:** {_format_cell(c, v)}" for c, v in zip(cols, rows[0])]
+        # Friendly single-metric lead sentence
+        lead = _format_cell(cols[0], rows[0][0]) if len(cols) == 1 else None
+        if lead:
+            return f"{_human_col(cols[0])} is **{lead}**."
+        return " · ".join(parts) + "."
+    # Multi-row natural summary: describe row count + top/min/max instead of raw tuples
+    num_cols = [i for i, c in enumerate(cols) if isinstance(rows[0][i], (int, float)) and c.lower() not in ("week_num", "week")]
+    label_idx = 0
+    if num_cols:
+        ni = num_cols[0]
+        nc = cols[ni]
+        vals = [r[ni] for r in rows if isinstance(r[ni], (int, float))]
+        hi_row = max((r for r in rows if isinstance(r[ni], (int, float))), key=lambda r: r[ni])
+        lo_row = min((r for r in rows if isinstance(r[ni], (int, float))), key=lambda r: r[ni])
+        if cols[label_idx].lower() in ("week_num", "week"):
+            lbl_hi, lbl_lo = f"Week {hi_row[label_idx]}", f"Week {lo_row[label_idx]}"
+        else:
+            lbl_hi, lbl_lo = str(hi_row[label_idx]), str(lo_row[label_idx])
+        return (
+            f"Returned **{len(rows)} rows**. Headline {_human_col(nc)} ranges from "
+            f"**{_format_cell(nc, lo_row[ni])}** ({lbl_lo}) to **{_format_cell(nc, hi_row[ni])}** ({lbl_hi}), "
+            f"averaging **{_format_cell(nc, sum(vals) / len(vals))}**."
+        )
+    return f"Returned **{len(rows)} rows** — see the interactive table below."
+
+
+def _build_chart_spec(question: str, cols: list[str], rows: list[tuple]) -> dict[str, Any] | None:
+    """Automatically choose a clean Chart.js spec for multi-row answers."""
+    if not rows or len(rows) < 2 or len(cols) < 2:
+        return None
+    # Pick label column (prefer date/week/city/cuisine/name/status/platform)
+    label_col = 0
+    for idx, c in enumerate(cols):
+        if any(k in c.lower() for k in ("date", "week", "city", "cuisine", "name", "restaurant_id", "status", "platform", "app_version", "objective", "group", "cohort")):
+            label_col = idx
+            break
+    # Pick first meaningful numeric column that isn't the label column
+    metric_col = None
+    for idx, c in enumerate(cols):
+        if idx == label_col:
+            continue
+        if isinstance(rows[0][idx], (int, float)):
+            # Prefer pct/rate/roas/gmv/spend over raw counts when question asks for them
+            ql = question.lower()
+            cl = c.lower()
+            if any(k in ql for k in ("ctr", "rate", "share", "pct", "percent", "cvr")) and any(t in cl for t in ("pct", "rate", "share")):
+                metric_col = idx
+                break
+            if metric_col is None:
+                metric_col = idx
+    if metric_col is None:
+        return None
+    is_time = any(k in cols[label_col].lower() for k in ("date", "week", "month"))
+    labels = [f"W{r[label_col]}" if cols[label_col].lower() in ("week_num", "week") else str(r[label_col]) for r in rows[:30]]
+    values = [r[metric_col] if isinstance(r[metric_col], (int, float)) else 0 for r in rows[:30]]
+    return {
+        "type": "line" if is_time else "bar",
+        "title": f"{_human_col(cols[metric_col])} by {_human_col(cols[label_col])}",
+        "label_name": _human_col(cols[label_col]),
+        "metric_name": _human_col(cols[metric_col]),
+        "metric_col": cols[metric_col],
+        "labels": labels,
+        "values": values,
+    }
+
+
+def _suggest_followups(question: str, route: str) -> list[str]:
+    ql = question.lower()
+    if route == "causal_did":
+        return ["Show naive Sales 24h ROAS", "Which rating tier has the highest iROAS?", "Why did Kolkata GMV dip in week 21?"]
+    if route == "week21_rca":
+        return ["What was the payment failure rate on UPI orders in Kolkata during week 21?", "How did all-India GMV change in week 21 compared with week 20?", "Is Boost actually incremental?"]
+    if route == "ambiguous":
+        return ["What is the ROAS of Boost the way sales measures it?", "Is Boost actually incremental?", "Which city has the highest CTR?"]
+    if route == "refuse_write":
+        return ["What share of orders were cancelled?", "How many duplicate orders were cleaned?"]
+    if "city" in ql or "ctr" in ql:
+        return ["Which cuisine converts clicks to orders best?", "Show weekly GMV trend in Ahmedabad"]
+    if "gmv" in ql:
+        return ["Show weekly GMV trend in Kolkata", "Which cuisine had the highest total delivered GMV?"]
+    return ["Is Boost actually incremental?", "Why did Kolkata GMV dip in week 21?", "Show weekly GMV trend in Pune"]
 
 
 @lru_cache(maxsize=128)
@@ -318,25 +440,33 @@ def _cached_ask(question_norm: str) -> dict[str, Any]:
     return _run_pipeline(question_norm)
 
 
-def _run_pipeline(question: str) -> dict[str, Any]:
+def _run_pipeline(question: str, context_note: str = "") -> dict[str, Any]:
     q = question.strip()
     if not q:
-        return {"answer": "Please enter a business question.", "value": None, "sql": None, "route": "empty", "caveats": []}
+        return {"answer": "Please enter a business question.", "value": None, "sql": None, "route": "empty", "caveats": [], "follow_ups": _suggest_followups(q, "ambiguous")}
 
     # STEP 1: Deterministic Safety Gate (refuse writes/DDL/DML)
     if is_write_request(q):
         return {
-            "answer": "Refused: This AI analyst is strictly read-only and cannot modify, insert, update, or delete data.",
+            "answer": "Refused: This AI analyst is strictly **read-only** and cannot modify, insert, update, or delete data.",
             "value": None,
             "sql": None,
             "route": "refuse_write",
-            "caveats": ["Protected by regex gate + AST check + SQLite mode=ro authorizer."],
+            "caveats": ["Protected by 3 layers: regex gate + sqlglot AST parser + SQLite mode=ro authorizer."],
+            "follow_ups": _suggest_followups(q, "refuse_write"),
         }
 
     # STEP 2: Ambiguity Gate (ask back instead of guessing)
     clarify = check_ambiguity(q)
     if clarify:
-        return {"answer": clarify, "value": None, "sql": None, "route": "ambiguous", "caveats": []}
+        return {
+            "answer": clarify,
+            "value": None,
+            "sql": None,
+            "route": "ambiguous",
+            "caveats": [],
+            "follow_ups": _suggest_followups(q, "ambiguous"),
+        }
 
     ql = q.lower()
 
@@ -346,14 +476,36 @@ def _run_pipeline(question: str) -> dict[str, Any]:
         any(k in ql for k in ("incremental", "iroas", "true roas", "real roas", "causal", "difference-in-differences", "diff-in-diff", "cannibaliz", "parallel trend"))
         or re.search(r"\b(DiD)\b", q)
     ):
-        return _handle_causal_question(q)
+        res = _handle_causal_question(q)
+        res["follow_ups"] = _suggest_followups(q, "causal_did")
+        res["chart_spec"] = {
+            "type": "bar",
+            "title": "Naive Sales ROAS vs Causal DiD iROAS (x)",
+            "label_name": "Method",
+            "metric_name": "ROAS (x)",
+            "metric_col": "roas",
+            "labels": ["Naive 72h", "Naive 24h", "Role-Rev DiD", "City ITT DiD", "ADV Active DiD", "Cont. Spend"],
+            "values": [3.71, 3.12, 0.59, 0.56, 0.50, 0.49],
+        }
+        return res
 
     # STEP 3B: Week-21 Root-Cause Tool (deterministic LMDI + incident registry)
     # Trigger only on causal/diagnostic phrasing (not specific metric queries about Kolkata W21).
     is_rca_intent = any(k in ql for k in ("why", "cause", "reason", "explain", "root", "dip", "drop", "rain", "7.4.0", "bug", "what happened", "anomaly"))
     is_specific_metric = any(k in ql for k in ("payment failure rate", "how many", "count of", "total orders", "what was the gmv", "lowest gmv", "all-india", "india"))
     if ("week 21" in ql or "w21" in ql) and is_rca_intent and not is_specific_metric:
-        return _handle_rca_question()
+        res = _handle_rca_question()
+        res["follow_ups"] = _suggest_followups(q, "week21_rca")
+        res["chart_spec"] = {
+            "type": "bar",
+            "title": "Kolkata W21 UPI Failure Rate by App Version (%)",
+            "label_name": "Version",
+            "metric_name": "UPI Fail %",
+            "metric_col": "upi_fail_pct",
+            "labels": ["android 7.4.0", "android 7.4.1", "android 7.3.5", "ios 7.3.4", "web"],
+            "values": [64.47, 1.92, 1.24, 1.72, 1.09],
+        }
+        return res
 
     # STEP 3C: Text-to-SQL with up to 3 self-correction retries
     examples = retrieve_golden_examples(q, top_k=4)
@@ -371,13 +523,14 @@ def _run_pipeline(question: str) -> dict[str, Any]:
     last_error = None
     provider_used = "deterministic_fallback"
     sql_candidate = None
+    ctx_suffix = f"\nActive dashboard filter context (use only if question refers to 'here'/'this city'/'selected'): {context_note}" if context_note else ""
 
     for attempt in range(3):
         if attempt == 0:
-            user_prompt = f"Question: {q}\nWrite the single best SQLite SELECT query."
+            user_prompt = f"Question: {q}{ctx_suffix}\nWrite the single best SQLite SELECT query."
         else:
             user_prompt = (
-                f"Question: {q}\nPrevious SQL:\n{sql_candidate}\n"
+                f"Question: {q}{ctx_suffix}\nPrevious SQL:\n{sql_candidate}\n"
                 f"Error: {last_error}\nFix the SQLite query and return ONLY SQL."
             )
         llm_out, provider = call_llm(system_prompt, user_prompt)
@@ -393,6 +546,7 @@ def _run_pipeline(question: str) -> dict[str, Any]:
                     "sql": None,
                     "route": "no_llm_key",
                     "caveats": [],
+                    "follow_ups": _suggest_followups(q, "ambiguous"),
                 }
 
         # STEP 4: Read-only validation & execution
@@ -402,7 +556,9 @@ def _run_pipeline(question: str) -> dict[str, Any]:
             answer = _format_answer_text(q, cols, rows, value)
             caveats = []
             if "roas" in ql and "sales" in ql:
-                caveats.append("Note: Sales' 3.12x ROAS is non-causal last-click; causal DiD iROAS is ~0.50x.")
+                caveats.append("Sales' 3.12x ROAS is non-causal last-click; clean causal DiD iROAS is ~0.50x.")
+            if ("boost" in ql and "non-boost" in ql) and ("conv" in ql or "cvr" in ql):
+                caveats.append("Watch denominators! Click-to-order CVR (~5.25%) is NOT directly comparable to session-to-order CVR (~17%). Use orders/week DiD (+1.90 ord/wk) for a fair comparison.")
             if provider_used == "deterministic_fallback":
                 caveats.append("Served using verified SQL template (no live LLM key configured).")
             return {
@@ -411,7 +567,9 @@ def _run_pipeline(question: str) -> dict[str, Any]:
                 "sql": safe_sql,
                 "route": f"sql:{provider_used}",
                 "cols": cols,
-                "rows": [list(r) for r in rows[:20]],
+                "rows": [list(r) for r in rows[:30]],
+                "chart_spec": _build_chart_spec(q, cols, rows),
+                "follow_ups": _suggest_followups(q, f"sql:{provider_used}"),
                 "caveats": caveats,
             }
         except Exception as exc:
@@ -419,15 +577,39 @@ def _run_pipeline(question: str) -> dict[str, Any]:
             if provider_used == "deterministic_fallback":
                 break
 
+    # Final safety net: if live LLM retries failed on a canonical question, try verified template SQL.
+    fallback_sql = _match_deterministic_sql(q)
+    if fallback_sql:
+        try:
+            cols, rows, safe_sql = execute_readonly_query(DB_PATH, fallback_sql)
+            value = _pick_headline_value(cols, rows, q)
+            return {
+                "answer": _format_answer_text(q, cols, rows, value),
+                "value": value,
+                "sql": safe_sql,
+                "route": "sql:verified_fallback",
+                "cols": cols,
+                "rows": [list(r) for r in rows[:30]],
+                "chart_spec": _build_chart_spec(q, cols, rows),
+                "follow_ups": _suggest_followups(q, "sql:verified_fallback"),
+                "caveats": ["Recovered with verified warehouse SQL after live LLM query error/timeout."],
+            }
+        except Exception:
+            pass
+
     return {
         "answer": f"Could not execute a safe query after retries: {last_error}",
         "value": None,
         "sql": None,
         "route": "error",
         "caveats": [],
+        "follow_ups": _suggest_followups(q, "ambiguous"),
     }
 
 
-def ask(question: str) -> dict[str, Any]:
+def ask(question: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
     """Public entrypoint returning rich metadata; /api/ask strips to exact contract."""
-    return _cached_ask(" ".join(question.strip().split()))
+    norm = " ".join(question.strip().split())
+    if context and any(k in norm.lower() for k in ("here", "this city", "this week", "selected", "current view", "these")):
+        return _run_pipeline(norm, json.dumps(context))
+    return _cached_ask(norm)
