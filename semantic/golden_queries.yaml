@@ -77,3 +77,27 @@ examples:
       SELECT COUNT(*) AS payment_failed_orders
       FROM fct_orders
       WHERE city = 'Kolkata' AND week_num = 21 AND status = 'payment_failed';
+
+  - question: "What share of Boost clicks led to an order?"
+    sql: |
+      SELECT ROUND(
+        100.0 * COUNT(DISTINCT CASE WHEN status = 'delivered' AND lag_hours <= 24 THEN click_id END)
+        / NULLIF((SELECT COUNT(*) FROM fct_ad_clicks), 0),
+        4
+      ) AS cvr_deliv_24h_pct
+      FROM fct_attribution;
+
+  - question: "What share of all ad spend comes from the top 10% of advertisers?"
+    sql: |
+      WITH rs AS (
+        SELECT restaurant_id, SUM(cost_inr) AS spend_inr,
+               ROW_NUMBER() OVER (ORDER BY SUM(cost_inr) DESC) AS rn,
+               COUNT(*) OVER () AS total_adv
+        FROM fct_ad_clicks GROUP BY restaurant_id
+      )
+      SELECT ROUND(
+        100.0 * SUM(CASE WHEN rn <= CAST(ROUND(0.10 * total_adv) AS INT) THEN spend_inr ELSE 0 END)
+        / NULLIF(SUM(spend_inr), 0),
+        4
+      ) AS top_10_share_pct
+      FROM rs;

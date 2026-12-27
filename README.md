@@ -48,7 +48,7 @@ india_ai_open_rohit/
 │   └── bonus_modules.py      # Budget optimizer, 14-day GMV forecast, robust z>5 anomaly alerts
 ├── app/
 │   ├── sql_guard.py          # 3-layer read-only guard (regex + AST/tokenizer + SQLite mode=ro authorizer)
-│   ├── agent.py              # 5-step Python AI analyst (Groq primary, Gemini fallback, golden SQL fallback)
+│   ├── agent.py              # 5-step Python AI analyst (Groq primary, Gemini-3-Flash fallback, SQL fallback)
 │   ├── main.py               # FastAPI server exposing /, /api/ask, /api/dashboard/*, /report.pdf
 │   └── static/index.html     # Dual dashboards (Ads Ops, Restaurant View, Bonus, AI Analyst chat)
 ├── eval/

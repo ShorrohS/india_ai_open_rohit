@@ -60,10 +60,18 @@ SQLite tables (read-only):
 - dq_summary(check_name, count_value, action_taken)
 
 Rules:
+- ALL rows in dim_campaigns, fct_ad_clicks, fct_ad_impressions, and fct_attribution are Boost ads — NEVER filter WHERE objective = 'Boost'!
+- dim_campaigns.objective values: 'orders', 'visibility'.
+- fct_orders.status values: 'delivered', 'cancelled', 'payment_failed'.
+- fct_orders.payment_method values: 'UPI', 'card', 'COD', 'wallet'.
+- fct_orders.platform values: 'android', 'ios', 'web' (ad_clicks is mobile-only: 'android', 'ios').
+- dim_restaurants.cuisine values: 'Biryani', 'Chinese', 'Desserts', 'Healthy', 'North Indian', 'Pizza', 'South Indian', 'Street Food'.
 - 9 canonical cities: Ahmedabad, Bengaluru, Chennai, Delhi, Hyderabad, Jaipur, Kolkata, Mumbai, Pune.
 - Project Week 1 starts Mon 2026-04-06 (Week 21 = 2026-08-24 to 2026-08-30).
 - GMV = SUM(items_value_inr) WHERE status = 'delivered' on fct_orders.
+- For click-to-order conversion rate, query fct_attribution WHERE status = 'delivered' AND lag_hours <= 24 divided by (SELECT COUNT(*) FROM fct_ad_clicks).
 - Use NULLIF(denominator, 0) for ratios and ROUND(..., 4) for numeric outputs.
+- Alias percentage/rate outputs with _pct or _rate.
 - Always output valid SQLite SELECT or WITH SQL only.
 """
 
@@ -142,14 +150,14 @@ def _call_gemini(system_prompt: str, user_prompt: str) -> str | None:
     key = os.getenv("GEMINI_API_KEY", "").strip()
     if not key:
         return None
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-3-flash-preview")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
     payload = {
         "system_instruction": {"parts": [{"text": system_prompt}]},
         "contents": [{"parts": [{"text": user_prompt}]}],
         "generationConfig": {"temperature": 0},
     }
-    resp = httpx.post(url, json=payload, timeout=20.0)
+    resp = httpx.post(url, json=payload, timeout=15.0)
     resp.raise_for_status()
     return resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
 
@@ -266,10 +274,21 @@ def _pick_headline_value(cols: list[str], rows: list[tuple], question: str = "")
         return row[cols.index("cuisine")]
     if "which restaurant" in ql and "restaurant_id" in cols:
         return row[cols.index("restaurant_id")]
+    if any(k in ql for k in ("change", "diff", "compare", "vs ")):
+        for c in cols:
+            if any(tok in c.lower() for tok in ("pct_change", "change_pct", "diff_pct")):
+                return row[cols.index(c)]
+        for c in cols:
+            if any(tok in c.lower() for tok in ("change_inr", "diff_inr")):
+                return row[cols.index(c)]
+    if any(k in ql for k in ("rate", "share", "percent", "%", "ctr", "convert")):
+        for c in cols:
+            if any(tok in c.lower() for tok in ("_pct", "rate", "share")):
+                return row[cols.index(c)]
     preferred = (
         "gmv_inr", "advertisers_total", "advertisers", "ctr_pct", "cvr_deliv_24h_pct",
         "total_ad_spend_inr", "roas_24h", "sales_roas_24h", "city", "cuisine",
-        "change_pct", "change_inr", "top_41_share_pct", "share_pct", "customers_deliv_24h",
+        "change_pct", "pct_change", "change_inr", "top_41_share_pct", "share_pct", "customers_deliv_24h",
         "week_num", "aov_inr", "total_spend_inr", "payment_failed_orders",
     )
     for col_name in preferred:
@@ -330,7 +349,10 @@ def _run_pipeline(question: str) -> dict[str, Any]:
         return _handle_causal_question(q)
 
     # STEP 3B: Week-21 Root-Cause Tool (deterministic LMDI + incident registry)
-    if ("week 21" in ql or "w21" in ql) and any(k in ql for k in ("why", "cause", "dip", "drop", "rain", "root", "bug", "7.4.0", "kolkata")) and "all-india" not in ql and "india" not in ql:
+    # Trigger only on causal/diagnostic phrasing (not specific metric queries about Kolkata W21).
+    is_rca_intent = any(k in ql for k in ("why", "cause", "reason", "explain", "root", "dip", "drop", "rain", "7.4.0", "bug", "what happened", "anomaly"))
+    is_specific_metric = any(k in ql for k in ("payment failure rate", "how many", "count of", "total orders", "what was the gmv", "lowest gmv", "all-india", "india"))
+    if ("week 21" in ql or "w21" in ql) and is_rca_intent and not is_specific_metric:
         return _handle_rca_question()
 
     # STEP 3C: Text-to-SQL with up to 3 self-correction retries
