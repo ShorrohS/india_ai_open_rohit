@@ -475,19 +475,39 @@
 
     <!-- ===================== TAB 4: MERCHANT VIEW ===================== -->
     <section id="tab-merchant" class="panel">
-      <div class="filters" style="align-items:center;">
-        <div class="search-wrap">
-          <label class="field">Search Any of 1,080 Restaurants
-            <input id="r-search" type="text" placeholder="Type ID, name, city, or cuisine (e.g. RCHE093, Pizza, Kolkata)..." autocomplete="off" />
+      <div class="filters" style="align-items:end;">
+        <div class="search-wrap" style="min-width:260px;">
+          <label class="field">Search &amp; Scroll All 1,080 Restaurants (20 per batch)
+            <input id="r-search" type="text" placeholder="Click to browse or type ID, name, city, cuisine..." autocomplete="off" />
           </label>
-          <div class="search-results" id="r-results"></div>
+          <div class="search-results" id="r-results" style="max-height:300px;"></div>
         </div>
-        <div class="chips" style="margin-top:16px;">
-          <button class="chip" data-rid="RCHE093">★ Top Spender (RCHE093)</button>
-          <button class="chip" data-rid="RBEN091">Bengaluru (RBEN091)</button>
-          <button class="chip" data-rid="RKOL001">Kolkata (RKOL001)</button>
-          <button class="chip" data-rid="RBEN000">Organic Control (RBEN000)</button>
-        </div>
+        <label class="field">City<select id="r-city"><option value="ALL">All 9 Cities</option></select></label>
+        <label class="field">Cuisine<select id="r-cuisine"><option value="ALL">All Cuisines</option></select></label>
+        <label class="field">Type
+          <select id="r-type">
+            <option value="ALL">All (1,080)</option>
+            <option value="ADV">Boost Advertisers</option>
+            <option value="NON">Organic Only</option>
+          </select>
+        </label>
+        <label class="field">Sort By
+          <select id="r-sort">
+            <option value="gmv">Top Performer (GMV)</option>
+            <option value="spend">Top Spender (Boost)</option>
+            <option value="rating">Highest Rating</option>
+            <option value="orders">Most Orders</option>
+            <option value="id">Restaurant ID (A–Z)</option>
+          </select>
+        </label>
+        <button class="btn" id="r-browse-btn" title="Open scrollable restaurant list">Browse List ▾</button>
+      </div>
+      <div class="chips" style="margin-bottom:14px;">
+        <span style="font-size:0.75rem; color:var(--muted); align-self:center; font-weight:600;" id="r-count-badge">Loading 1,080 restaurants…</span>
+        <button class="chip" data-rid="RCHE093">★ Top Spender (RCHE093)</button>
+        <button class="chip" data-rid="RBEN091">Bengaluru (RBEN091)</button>
+        <button class="chip" data-rid="RKOL001">Kolkata (RKOL001)</button>
+        <button class="chip" data-rid="RBEN000">Organic Control (RBEN000)</button>
       </div>
 
       <div class="kpis" id="rest-kpis"></div>
@@ -976,38 +996,127 @@
       `;
     }
 
-    // Merchant Searchable Autocomplete
+    // Merchant Infinite-Scroll Dropdown (20 at a time) + City / Cuisine / Type / Sort Filters
     async function loadRestaurants() {
       allRestaurants = await (await fetch("/api/dashboard/restaurants")).json();
       const inp = document.getElementById("r-search");
       const box = document.getElementById("r-results");
+      const selCity = document.getElementById("r-city");
+      const selCuisine = document.getElementById("r-cuisine");
+      const selType = document.getElementById("r-type");
+      const selSort = document.getElementById("r-sort");
+      const countBadge = document.getElementById("r-count-badge");
 
-      function showResults(q) {
-        const ql = q.toLowerCase();
-        const hits = allRestaurants.filter(r =>
-          !ql || r.id.toLowerCase().includes(ql) || r.name.toLowerCase().includes(ql) || r.city.toLowerCase().includes(ql) || r.cuisine.toLowerCase().includes(ql)
-        ).slice(0, 20);
-        box.innerHTML = hits.map(r => `
-          <div class="search-item" data-id="${r.id}">
-            <span><strong>${r.is_advertiser ? "★ " : ""}${r.id}</strong> — ${r.name}</span>
-            <span style="color:var(--muted); font-size:0.76rem;">${r.city} · ${r.cuisine}</span>
-          </div>
-        `).join("");
-        box.style.display = hits.length ? "block" : "none";
-        box.querySelectorAll(".search-item").forEach(el => {
-          el.addEventListener("click", () => {
-            box.style.display = "none";
-            inp.value = el.dataset.id;
-            loadRestaurantDetail(el.dataset.id);
-          });
+      [...new Set(allRestaurants.map(r => r.city))].sort().forEach(c => {
+        const o = document.createElement("option"); o.value = c; o.textContent = c; selCity.appendChild(o);
+      });
+      [...new Set(allRestaurants.map(r => r.cuisine))].sort().forEach(c => {
+        const o = document.createElement("option"); o.value = c; o.textContent = c; selCuisine.appendChild(o);
+      });
+
+      let filtered = [];
+      let shownCount = 0;
+      const PAGE_SIZE = 20;
+
+      function computeFiltered() {
+        const ql = inp.value.trim().toLowerCase();
+        const city = selCity.value;
+        const cuisine = selCuisine.value;
+        const type = selType.value;
+        const sortBy = selSort.value;
+        filtered = allRestaurants.filter(r => {
+          if (city !== "ALL" && r.city !== city) return false;
+          if (cuisine !== "ALL" && r.cuisine !== cuisine) return false;
+          if (type === "ADV" && !r.is_advertiser) return false;
+          if (type === "NON" && r.is_advertiser) return false;
+          if (ql && !(r.id.toLowerCase().includes(ql) || r.name.toLowerCase().includes(ql) || r.city.toLowerCase().includes(ql) || r.cuisine.toLowerCase().includes(ql))) return false;
+          return true;
         });
+        filtered.sort((a, b) => {
+          if (sortBy === "gmv") return b.gmv_inr - a.gmv_inr;
+          if (sortBy === "spend") return b.spend_inr - a.spend_inr;
+          if (sortBy === "rating") return (b.rating - a.rating) || (b.gmv_inr - a.gmv_inr);
+          if (sortBy === "orders") return b.orders - a.orders;
+          return a.id.localeCompare(b.id);
+        });
+        countBadge.textContent = `${filtered.length.toLocaleString("en-IN")} of ${allRestaurants.length.toLocaleString("en-IN")} restaurants match`;
       }
-      inp.addEventListener("focus", () => showResults(inp.value));
-      inp.addEventListener("input", () => showResults(inp.value));
-      document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) box.style.display = "none"; });
+
+      function renderBatch(reset = false) {
+        if (reset) {
+          box.innerHTML = "";
+          shownCount = 0;
+          box.scrollTop = 0;
+        }
+        const oldFoot = box.querySelector(".scroll-foot");
+        if (oldFoot) oldFoot.remove();
+
+        const slice = filtered.slice(shownCount, shownCount + PAGE_SIZE);
+        slice.forEach(r => {
+          const item = document.createElement("div");
+          item.className = "search-item";
+          item.dataset.id = r.id;
+          item.innerHTML = `
+            <div>
+              <div><strong>${r.is_advertiser ? "★ " : ""}${r.id}</strong> — ${r.name}</div>
+              <div style="color:var(--muted); font-size:0.74rem;">${r.city} · ${r.cuisine} · ${r.rating}★${r.spend_inr > 0 ? " · Spend " + fmtCrL(r.spend_inr) : " · Organic"}</div>
+            </div>
+            <div class="mono" style="font-size:0.78rem; font-weight:700; color:var(--ink); white-space:nowrap; margin-left:8px;">${fmtCrL(r.gmv_inr)}</div>
+          `;
+          item.addEventListener("click", () => {
+            box.style.display = "none";
+            inp.value = `${r.id} — ${r.name}`;
+            loadRestaurantDetail(r.id);
+          });
+          box.appendChild(item);
+        });
+        shownCount += slice.length;
+
+        const foot = document.createElement("div");
+        foot.className = "scroll-foot";
+        foot.style.cssText = "padding:8px 12px; font-size:0.75rem; color:var(--muted); text-align:center; background:#f8fafc; position:sticky; bottom:0; border-top:1px solid var(--line);";
+        foot.textContent = filtered.length === 0
+          ? "No restaurants match these filters."
+          : shownCount < filtered.length
+            ? `Showing ${shownCount} of ${filtered.length.toLocaleString("en-IN")} — scroll down for next 20`
+            : `Showing all ${filtered.length.toLocaleString("en-IN")} restaurants`;
+        box.appendChild(foot);
+        box.style.display = "block";
+      }
+
+      function refreshList(open = true) {
+        computeFiltered();
+        if (open) renderBatch(true);
+      }
+
+      // Infinite scroll: load next 20 when nearing bottom of dropdown
+      box.addEventListener("scroll", () => {
+        if (shownCount < filtered.length && box.scrollTop + box.clientHeight >= box.scrollHeight - 40) {
+          renderBatch(false);
+        }
+      });
+
+      inp.addEventListener("focus", () => refreshList(true));
+      inp.addEventListener("input", () => refreshList(true));
+      [selCity, selCuisine, selType, selSort].forEach(el => el.addEventListener("change", () => refreshList(true)));
+      document.getElementById("r-browse-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (box.style.display === "block") { box.style.display = "none"; }
+        else { inp.value = ""; refreshList(true); }
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search-wrap") && !e.target.closest("#r-browse-btn") && !e.target.closest("#r-city") && !e.target.closest("#r-cuisine") && !e.target.closest("#r-type") && !e.target.closest("#r-sort")) {
+          box.style.display = "none";
+        }
+      });
       document.querySelectorAll("[data-rid]").forEach(btn => btn.addEventListener("click", () => {
-        inp.value = btn.dataset.rid; loadRestaurantDetail(btn.dataset.rid);
+        const hit = allRestaurants.find(x => x.id === btn.dataset.rid);
+        inp.value = hit ? `${hit.id} — ${hit.name}` : btn.dataset.rid;
+        box.style.display = "none";
+        loadRestaurantDetail(btn.dataset.rid);
       }));
+
+      computeFiltered();
       loadRestaurantDetail("RCHE093");
     }
 

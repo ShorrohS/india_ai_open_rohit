@@ -233,14 +233,24 @@ def _restaurants_cached() -> list[dict[str, Any]]:
     conn = _ro_conn()
     try:
         rows = conn.execute("""
-            SELECT restaurant_id, name, city, cuisine, rating, is_advertiser
-            FROM dim_restaurants
-            ORDER BY is_advertiser DESC, restaurant_id ASC
+            SELECT
+                r.restaurant_id, r.name, r.city, r.cuisine, r.rating, r.is_advertiser,
+                ROUND(COALESCE(SUM(m.gmv_inr), 0), 2) AS gmv_inr,
+                COALESCE(SUM(m.delivered_orders), 0) AS orders,
+                ROUND(COALESCE(SUM(m.ad_spend_inr), 0), 2) AS spend_inr
+            FROM dim_restaurants r
+            LEFT JOIN mart_restaurant_week m ON r.restaurant_id = m.restaurant_id
+            GROUP BY r.restaurant_id, r.name, r.city, r.cuisine, r.rating, r.is_advertiser
+            ORDER BY gmv_inr DESC, r.restaurant_id ASC
         """).fetchall()
     finally:
         conn.close()
     return [
-        {"id": r[0], "name": r[1], "city": r[2], "cuisine": r[3], "rating": r[4], "is_advertiser": bool(r[5])}
+        {
+            "id": r[0], "name": r[1], "city": r[2], "cuisine": r[3],
+            "rating": r[4], "is_advertiser": bool(r[5]),
+            "gmv_inr": r[6], "orders": r[7], "spend_inr": r[8],
+        }
         for r in rows
     ]
 
