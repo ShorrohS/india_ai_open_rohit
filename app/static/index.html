@@ -1087,9 +1087,15 @@
         const bot = document.createElement("div");
         bot.className = "ai-msg";
 
+        const statusBadge =
+          res.route === "out_of_scope" ? `<span class="badge badge-amber">⊘ Out of Scope · 0 Tokens Used</span>` :
+          res.route === "refuse_write" ? `<span class="badge badge-red">⊘ Write Refused</span>` :
+          res.route === "ambiguous" ? `<span class="badge badge-amber">? Clarification Needed</span>` :
+          res.route === "rate_limited" ? `<span class="badge badge-red">⏳ Quota Guard</span>` :
+          (res.value !== null && res.value !== undefined ? `<span class="badge badge-green">✓ Verified</span>` : `<span class="badge badge-slate">No Value</span>`);
         const badges = `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
           <span class="badge badge-slate">${res.route || "ask"}</span>
-          ${res.value !== null && res.value !== undefined ? `<span class="badge badge-green">✓ Verified</span>` : `<span class="badge badge-amber">Action / Clarification</span>`}
+          ${statusBadge}
         </div>`;
 
         const heroVal = (res.value !== null && res.value !== undefined && (!res.chart_spec))
